@@ -1,6 +1,9 @@
 import React from 'react';
 import { Section } from '../components/Section';
+import { ClientsSection } from '../components/ClientsSection';
+import { SEO } from '../components/SEO';
 import { Project } from '../types';
+import ServiceBranding from '../assets/service-branding.png';
 
 const projects: Project[] = [
   {
@@ -23,7 +26,7 @@ const projects: Project[] = [
     id: '3',
     title: 'Pulse Energy',
     category: 'Creative Content',
-    image: 'https://images.unsplash.com/photo-1492691523567-6170c2485fa8?q=80&w=2070&auto=format&fit=crop',
+    image: ServiceBranding,
     description: 'Dynamic video production and motion graphics for a global beverage brand.',
     result: '20M+ Social Engagement'
   },
@@ -40,6 +43,10 @@ const projects: Project[] = [
 export const Portfolio: React.FC = () => {
   return (
     <>
+      <SEO
+        title="Portfolio | Dream Big Agency"
+        description="Explore our case studies and the brands that trust Dream Big Agency to elevate their identity and market growth."
+      />
       <div className="pt-48 pb-24 text-center bg-white relative overflow-hidden">
         <div className="absolute top-0 left-0 w-96 h-96 bg-brand-accent/5 blur-[120px] rounded-full"></div>
         <h1 className="text-5xl md:text-8xl font-black mb-8 text-brand-text uppercase italic tracking-tighter">Iconic <span className="text-brand-accent">Case Studies</span></h1>
@@ -71,6 +78,8 @@ export const Portfolio: React.FC = () => {
           ))}
         </div>
       </Section>
+
+      <ClientsSection className="bg-white" />
     </>
   );
 };

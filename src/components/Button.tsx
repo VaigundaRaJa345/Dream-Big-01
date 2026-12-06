@@ -10,9 +10,10 @@ interface ButtonProps {
   className?: string;
   icon?: boolean;
   disabled?: boolean;
+  type?: 'button' | 'submit' | 'reset';
 }
 
-export const Button: React.FC<ButtonProps> = ({ children, to, onClick, variant = 'primary', className = '', icon = false, disabled = false }) => {
+export const Button: React.FC<ButtonProps> = ({ children, to, onClick, variant = 'primary', className = '', icon = false, disabled = false, type }) => {
   const baseStyles = "inline-flex items-center justify-center font-bold tracking-wide transition-all duration-300 py-4 px-10 rounded-full text-sm uppercase";
 
   const variants = {
@@ -37,7 +38,7 @@ export const Button: React.FC<ButtonProps> = ({ children, to, onClick, variant =
   }
 
   return (
-    <button onClick={onClick} disabled={disabled} className={`${baseStyles} ${variants[variant]} ${className} ${disabled ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''}`}>
+    <button type={type} onClick={onClick} disabled={disabled} className={`${baseStyles} ${variants[variant]} ${className} ${disabled ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''}`}>
       {content}
     </button>
   );

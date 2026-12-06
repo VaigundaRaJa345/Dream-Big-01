@@ -45,23 +45,23 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           }`}
       >
         <div className="container mx-auto px-6 flex justify-between items-center">
-          <Link to="/" className="flex items-center gap-2 group">
+          <Link to="/" className="flex items-center gap-2 group shrink-0">
             <div className="relative">
               <div className="absolute inset-0 bg-brand-accent blur-lg opacity-20 group-hover:opacity-40 transition-opacity"></div>
               <Rocket className="w-8 h-8 text-brand-accent relative z-10" />
             </div>
-            <span className="text-3xl font-black tracking-tighter text-brand-text uppercase italic">
+            <span className="text-2xl xl:text-3xl font-black tracking-tighter text-brand-text uppercase italic whitespace-nowrap">
               Dream <span className="text-brand-accent">Big</span>
             </span>
           </Link>
 
           {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-10">
+          <div className="hidden lg:flex items-center gap-6 xl:gap-8">
             {navItems.map((item) => (
               <Link
                 key={item.path}
                 to={item.path}
-                className={`text-sm font-bold uppercase tracking-widest transition-all hover:text-brand-accent ${location.pathname === item.path ? 'text-brand-accent' : 'text-brand-text/70'
+                className={`text-sm font-bold uppercase tracking-widest whitespace-nowrap transition-all hover:text-brand-accent ${location.pathname === item.path ? 'text-brand-accent' : 'text-brand-text/70'
                   }`}
               >
                 {item.label}
@@ -69,7 +69,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             ))}
             <Link
               to="/contact"
-              className="px-8 py-3 text-sm font-bold uppercase tracking-widest text-white bg-brand-text hover:bg-brand-accent transition-all rounded-full ml-4 shadow-lg shadow-black/10 hover:shadow-brand-accent/20 hover:scale-105"
+              className="px-6 xl:px-8 py-3 text-sm font-bold uppercase tracking-widest whitespace-nowrap text-white bg-brand-text hover:bg-brand-accent transition-all rounded-full ml-2 shadow-lg shadow-black/10 hover:shadow-brand-accent/20 hover:scale-105"
             >
               Start Now
             </Link>
@@ -77,7 +77,9 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
           {/* Mobile Toggle */}
           <button
-            className="md:hidden text-brand-text"
+            type="button"
+            aria-label="Toggle navigation menu"
+            className="lg:hidden text-brand-text"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           >
             {isMobileMenuOpen ? <X size={32} /> : <Menu size={32} />}
@@ -86,7 +88,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
         {/* Mobile Menu */}
         {isMobileMenuOpen && (
-          <div className="md:hidden absolute top-full left-0 w-full bg-white border-b border-black/5 py-8 px-6 flex flex-col gap-6 shadow-2xl animate-fade-in-up">
+          <div className="lg:hidden absolute top-full left-0 w-full bg-white border-b border-black/5 py-8 px-6 flex flex-col gap-6 shadow-2xl animate-fade-in-up">
             {navItems.map((item) => (
               <Link
                 key={item.path}

@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && npm run generate-sitemap",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run generate-sitemap && vite build",
     "generate-sitemap": "node scripts/generate-sitemap.js",
     "preview": "vite preview"
   },

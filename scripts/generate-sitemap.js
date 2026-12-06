@@ -10,13 +10,8 @@ dotenv.config();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const projectId = process.env.VITE_SANITY_PROJECT_ID;
+const projectId = process.env.VITE_SANITY_PROJECT_ID || 'g16guajl';
 const dataset = process.env.VITE_SANITY_DATASET || 'production';
-
-if (!projectId) {
-    console.error('Error: VITE_SANITY_PROJECT_ID not found in environment variables.');
-    process.exit(1);
-}
 
 const client = createClient({
     projectId,
@@ -42,15 +37,22 @@ const staticRoutes = [
 async function generateSitemap() {
     console.log('Generating sitemap...');
 
+    let dynamicRoutes = [];
     try {
         // Fetch dynamic routes (blog posts)
-        const posts = await client.fetch(`*[_type == "post"]{ "slug": slug.current, _updatedAt }`);
+        const posts = await client.fetch(`*[_type == "post" && defined(slug.current)]{ "slug": slug.current, _updatedAt }`);
 
-        const dynamicRoutes = posts.map(post => ({
-            url: `/blog/${post.slug}`,
-            lastModified: post._updatedAt,
-        }));
+        dynamicRoutes = posts
+            .filter((post) => Boolean(post.slug))
+            .map((post) => ({
+                url: `/blog/${post.slug}`,
+                lastModified: post._updatedAt || new Date().toISOString(),
+            }));
+    } catch (error) {
+        console.warn('⚠️ Could not fetch dynamic blog routes from Sanity, continuing with static routes:', error.message);
+    }
 
+    try {
         const allRoutes = [
             ...staticRoutes.map(route => ({ url: route, lastModified: new Date().toISOString() })),
             ...dynamicRoutes
@@ -74,13 +76,19 @@ async function generateSitemap() {
         const publicDir = path.resolve(__dirname, '../public');
         // Ensure public folder exists
         if (!fs.existsSync(publicDir)) {
-            fs.mkdirSync(publicDir);
+            fs.mkdirSync(publicDir, { recursive: true });
         }
 
         fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemap);
         console.log(`✅ Sitemap generated at ${path.join(publicDir, 'sitemap.xml')}`);
+
+        const distDir = path.resolve(__dirname, '../dist');
+        if (fs.existsSync(distDir)) {
+            fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemap);
+            console.log(`✅ Sitemap copied to ${path.join(distDir, 'sitemap.xml')}`);
+        }
     } catch (error) {
-        console.error('❌ Error generating sitemap:', error);
+        console.error('❌ Error writing sitemap:', error);
         process.exit(1);
     }
 }

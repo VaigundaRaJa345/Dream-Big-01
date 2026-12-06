@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { client, urlFor } from '../sanity/client';
+import { SEO } from '../components/SEO';
 import { Search, Calendar, User, ArrowRight, Loader2 } from 'lucide-react';
 
 
@@ -47,8 +48,11 @@ export const Blog = () => {
         post.slug?.current && post.title.toLowerCase().includes(searchQuery.toLowerCase())
     );
 
-    const formatDate = (dateString: string) => {
-        return new Date(dateString).toLocaleDateString('en-US', {
+    const formatDate = (dateString?: string) => {
+        if (!dateString) return 'Recently Published';
+        const parsed = new Date(dateString);
+        if (Number.isNaN(parsed.getTime())) return 'Recently Published';
+        return parsed.toLocaleDateString('en-US', {
             month: 'long',
             day: 'numeric',
             year: 'numeric'
@@ -65,6 +69,10 @@ export const Blog = () => {
 
     return (
         <div className="min-h-screen bg-white text-brand-text">
+            <SEO
+                title="Blog & Insights | Dream Big Agency"
+                description="Discover the latest branding trends, marketing strategies, and success stories from Dream Big Agency."
+            />
             {/* Hero Section */}
             <div className="relative pt-48 pb-20 px-6 overflow-hidden">
                 <div className="absolute top-0 right-0 w-96 h-96 bg-brand-accent/5 blur-[120px] rounded-full pointer-events-none" />
@@ -96,7 +104,9 @@ export const Blog = () => {
             <div className="container mx-auto px-6 pb-32">
                 {filteredPosts.length === 0 ? (
                     <div className="text-center py-20">
-                        <p className="text-2xl font-bold text-brand-muted">No articles found matching "{searchQuery}"</p>
+                        <p className="text-2xl font-bold text-brand-muted">
+                            {searchQuery ? `No articles found matching "${searchQuery}"` : 'No articles published yet. Check back soon!'}
+                        </p>
                     </div>
                 ) : (
                     <>

@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { PortableText } from '@portabletext/react';
 import { client, urlFor } from '../sanity/client';
-import { ArrowLeft, Calendar, User, Clock, Loader2, Share2 } from 'lucide-react';
+import { SEO } from '../components/SEO';
+import { ArrowLeft, Calendar, User, Clock, Loader2, Share2, Check } from 'lucide-react';
 
 interface Post {
     title: string;
@@ -16,6 +17,33 @@ export const BlogPost = () => {
     const { slug } = useParams<{ slug: string }>();
     const [post, setPost] = useState<Post | null>(null);
     const [loading, setLoading] = useState(true);
+    const [copied, setCopied] = useState(false);
+
+    const handleShare = async () => {
+        const shareUrl = window.location.href;
+        if (navigator.share && post) {
+            try {
+                await navigator.share({ title: post.title, url: shareUrl });
+                return;
+            } catch {
+                // Fall back to clipboard copy if share is cancelled
+            }
+        }
+        try {
+            await navigator.clipboard.writeText(shareUrl);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+        } catch {
+            // Clipboard API unavailable
+        }
+    };
+
+    const formatDate = (dateString?: string) => {
+        if (!dateString) return 'Recently Published';
+        const parsed = new Date(dateString);
+        if (Number.isNaN(parsed.getTime())) return 'Recently Published';
+        return parsed.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    };
 
     useEffect(() => {
         const fetchPost = async () => {
@@ -55,6 +83,11 @@ export const BlogPost = () => {
 
     return (
         <div className="min-h-screen bg-white text-brand-text">
+            <SEO
+                title={`${post.title} | Dream Big Blog`}
+                description={`Read "${post.title}" on the Dream Big Agency blog.`}
+                type="article"
+            />
             <article className="pt-48 pb-32">
                 {/* Header Section */}
                 <div className="container mx-auto px-6 max-w-4xl mb-12">
@@ -67,7 +100,7 @@ export const BlogPost = () => {
                     <div className="flex flex-wrap items-center gap-6 text-xs font-bold text-brand-muted uppercase tracking-widest">
                         <div className="flex items-center">
                             <Calendar className="w-4 h-4 mr-2 text-brand-accent" />
-                            {new Date(post.publishedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+                            {formatDate(post.publishedAt)}
                         </div>
                         <div className="flex items-center">
                             <User className="w-4 h-4 mr-2 text-brand-accent" />
@@ -124,9 +157,14 @@ export const BlogPost = () => {
                                         },
                                     },
                                     block: {
+                                        normal: ({ children }) => <p className="mb-6 text-lg text-brand-muted leading-relaxed">{children}</p>,
                                         h2: ({ children }) => <h2 className="text-3xl font-black mt-16 mb-6 text-brand-text pb-4 border-b border-black/5 uppercase italic tracking-tighter leading-none">{children}</h2>,
                                         h3: ({ children }) => <h3 className="text-2xl font-black mt-12 mb-4 text-brand-text uppercase italic tracking-tighter leading-none">{children}</h3>,
                                         blockquote: ({ children }) => <blockquote className="border-l-4 border-brand-accent pl-8 py-4 my-10 italic text-xl font-bold text-brand-text bg-brand-navy rounded-r-[1.5rem] shadow-sm">{children}</blockquote>,
+                                    },
+                                    list: {
+                                        bullet: ({ children }) => <ul className="list-disc pl-6 mb-6 space-y-2 text-lg text-brand-muted">{children}</ul>,
+                                        number: ({ children }) => <ol className="list-decimal pl-6 mb-6 space-y-2 text-lg text-brand-muted">{children}</ol>,
                                     }
                                 }}
                             />
@@ -138,8 +176,14 @@ export const BlogPost = () => {
                                 Share this article
                             </div>
                             <div className="flex gap-4">
-                                <button className="p-3 rounded-full border border-black/5 text-brand-text hover:bg-brand-accent hover:text-white hover:border-brand-accent transition-all shadow-sm">
-                                    <Share2 className="w-5 h-5" />
+                                <button
+                                    type="button"
+                                    onClick={handleShare}
+                                    aria-label="Share this article"
+                                    className="inline-flex items-center gap-2 px-4 py-3 rounded-full border border-black/5 text-brand-text hover:bg-brand-accent hover:text-white hover:border-brand-accent transition-all shadow-sm text-xs font-bold uppercase tracking-wider"
+                                >
+                                    {copied ? <Check className="w-5 h-5" /> : <Share2 className="w-5 h-5" />}
+                                    {copied ? 'Copied' : 'Share'}
                                 </button>
                             </div>
                         </div>

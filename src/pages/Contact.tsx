@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Section } from '../components/Section';
 import { Button } from '../components/Button';
+import { SEO } from '../components/SEO';
 import { Mail, MapPin, Phone } from 'lucide-react';
 
 export const Contact: React.FC = () => {
@@ -8,7 +9,7 @@ export const Contact: React.FC = () => {
     name: '',
     email: '',
     phone: '',
-    type: 'Startup',
+    type: 'Pre-Seed / Startup',
     message: ''
   });
 
@@ -41,7 +42,7 @@ export const Contact: React.FC = () => {
         name: '',
         email: '',
         phone: '',
-        type: 'Startup',
+        type: 'Pre-Seed / Startup',
         message: ''
       });
     } catch (error) {
@@ -54,6 +55,10 @@ export const Contact: React.FC = () => {
 
   return (
     <div className="min-h-screen pt-48 bg-white">
+      <SEO
+        title="Contact Us | Dream Big Agency"
+        description="Get in touch with Dream Big Agency to elevate your brand identity and accelerate your digital marketing growth."
+      />
       <Section className="bg-white">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-24">
 
@@ -117,7 +122,7 @@ export const Contact: React.FC = () => {
                 <p className="text-brand-muted text-xl mb-12 max-w-sm font-medium">
                   The transformation has begun. Our team will reach out within 12 hours.
                 </p>
-                <Button onClick={() => setSubmitStatus('idle')} variant="secondary" className="scale-110">Another Mission</Button>
+                <Button type="button" onClick={() => setSubmitStatus('idle')} variant="secondary" className="scale-110">Another Mission</Button>
               </div>
             ) : null}
 
@@ -207,7 +212,7 @@ export const Contact: React.FC = () => {
                 </div>
               )}
 
-              <Button variant="primary" className="w-full py-6 text-lg" disabled={isSubmitting}>
+              <Button type="submit" variant="primary" className="w-full py-6 text-lg" disabled={isSubmitting}>
                 {isSubmitting ? (
                   <span className="flex items-center justify-center gap-4">
                     <span className="w-6 h-6 border-4 border-white/30 border-t-white rounded-full animate-spin"></span>

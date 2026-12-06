@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { Layout } from './components/Layout';
@@ -11,16 +11,32 @@ import { Contact } from './pages/Contact';
 import { Terms } from './pages/Terms';
 import { Privacy } from './pages/Privacy';
 import { ErrorPage } from './pages/ErrorPage';
-import { StudioPage } from './pages/StudioPage';
 import { Blog } from './pages/Blog';
 import { BlogPost } from './pages/BlogPost';
+
+const StudioPage = lazy(() =>
+  import('./pages/StudioPage').then((module) => ({ default: module.StudioPage }))
+);
 
 const App: React.FC = () => {
   return (
     <HelmetProvider>
       <Routes>
         {/* Studio Route - Full Screen, No Layout */}
-        <Route path="/studio/*" element={<StudioPage />} />
+        <Route
+          path="/studio/*"
+          element={
+            <Suspense
+              fallback={
+                <div className="min-h-screen flex items-center justify-center bg-white text-brand-text font-bold">
+                  Loading Studio...
+                </div>
+              }
+            >
+              <StudioPage />
+            </Suspense>
+          }
+        />
 
         {/* Main Site Routes - Wrapped in Layout */}
         <Route

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Section } from '../components/Section';
+import { SEO } from '../components/SEO';
 import { CheckCircle, TrendingUp, Users, Lock, Clock, Zap } from 'lucide-react';
 
 export const WhyUs: React.FC = () => {
@@ -38,6 +39,10 @@ export const WhyUs: React.FC = () => {
 
   return (
     <>
+      <SEO
+        title="Why Choose Us | Dream Big Agency"
+        description="Discover why visionaries partner with Dream Big Agency for psychology-led branding and hyper-performance digital marketing."
+      />
       <div className="pt-48 pb-24 bg-white relative overflow-hidden">
          <div className="absolute top-0 right-0 w-96 h-96 bg-brand-accent/5 blur-[120px] rounded-full"></div>
         <div className="container mx-auto px-6 relative z-10">

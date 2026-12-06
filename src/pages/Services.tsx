@@ -2,12 +2,11 @@ import React from 'react';
 import { SEO } from '../components/SEO';
 import { Section } from '../components/Section';
 import { Button } from '../components/Button';
-import { Code, Smartphone, BarChart2, Layers, Cpu } from 'lucide-react';
+import { Code, Smartphone, BarChart2, Layers } from 'lucide-react';
 import ServiceWeb from '../assets/service-web.png';
 import ServiceApp from '../assets/service-app.png';
 import ServiceBranding from '../assets/service-branding.png';
 import ServiceGrowth from '../assets/service-growth.png';
-import ServiceAutomation from '../assets/service-automation.png';
 
 const servicesList = [
   {
