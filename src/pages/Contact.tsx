@@ -1,17 +1,30 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Section } from '../components/Section';
 import { Button } from '../components/Button';
 import { SEO } from '../components/SEO';
-import { Mail, MapPin, Phone } from 'lucide-react';
+import { Mail, MapPin, Phone, MessageCircle } from 'lucide-react';
 
 export const Contact: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const initialService = searchParams.get('service') || '';
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
     type: 'Pre-Seed / Startup',
-    message: ''
+    message: initialService ? `Interested in ${initialService}: ` : ''
   });
+
+  useEffect(() => {
+    if (initialService) {
+      setFormData((prev) => ({
+        ...prev,
+        message: prev.message || `Interested in ${initialService}: `,
+      }));
+    }
+  }, [initialService]);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
@@ -60,7 +73,7 @@ export const Contact: React.FC = () => {
         description="Get in touch with Dream Big Agency to elevate your brand identity and accelerate your digital marketing growth."
       />
       <Section className="bg-white">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-24">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
 
           {/* Contact Info */}
           <div className="space-y-12">
@@ -79,7 +92,9 @@ export const Contact: React.FC = () => {
                 </div>
                 <div>
                   <h4 className="font-black text-brand-text text-sm uppercase tracking-widest mb-2">Write to us</h4>
-                  <p className="text-2xl font-bold text-brand-text">hello@dreambig.agency</p>
+                  <a href="mailto:team@dbpro.digital" className="text-2xl font-bold text-brand-text hover:text-brand-accent transition-colors">
+                    team@dbpro.digital
+                  </a>
                   <p className="text-brand-muted font-medium italic mt-1">Our inbox is always open.</p>
                 </div>
               </div>
@@ -90,7 +105,9 @@ export const Contact: React.FC = () => {
                 </div>
                 <div>
                   <h4 className="font-black text-brand-text text-sm uppercase tracking-widest mb-2">Speak to us</h4>
-                  <p className="text-2xl font-bold text-brand-text">+91 8248976853</p>
+                  <a href="tel:+918248976853" className="text-2xl font-bold text-brand-text hover:text-brand-accent transition-colors">
+                    +91 8248976853
+                  </a>
                   <p className="text-brand-muted font-medium italic mt-1">Mon - Sat | 9AM - 8PM IST</p>
                 </div>
               </div>
@@ -105,11 +122,23 @@ export const Contact: React.FC = () => {
                   <p className="text-brand-muted font-medium italic mt-1">Global operations, local heartbeat.</p>
                 </div>
               </div>
+
+              <div className="pt-4">
+                <a
+                  href="https://wa.me/918248976853?text=Hi%20Dream%20Big%20team%2C%20I%27d%20like%20to%20discuss%20a%20project."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-3 px-7 py-4 rounded-full bg-brand-text text-white hover:bg-brand-accent font-bold text-sm uppercase tracking-widest transition-all shadow-lg hover:scale-105"
+                >
+                  <MessageCircle className="w-5 h-5" />
+                  Chat Directly on WhatsApp
+                </a>
+              </div>
             </div>
           </div>
 
           {/* Form */}
-          <div className="bg-brand-navy p-12 md:p-16 rounded-[4rem] border border-black/5 shadow-2xl relative overflow-hidden">
+          <div className="bg-brand-navy p-8 md:p-12 rounded-[3rem] border border-black/5 shadow-2xl relative overflow-hidden">
             {submitStatus === 'success' ? (
               <div className="absolute inset-0 z-20 bg-white/95 backdrop-blur-md flex flex-col items-center justify-center text-center p-12 animate-fade-in-up">
                 <div className="w-24 h-24 bg-brand-accent text-white rounded-full flex items-center justify-center mb-10 shadow-2xl shadow-brand-accent/40 animate-bounce">
@@ -159,7 +188,7 @@ export const Contact: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="space-y-3">
                   <label htmlFor="phone" className="text-xs font-black text-brand-text uppercase tracking-widest">Secure Line</label>
                   <input
@@ -167,7 +196,7 @@ export const Contact: React.FC = () => {
                     id="phone"
                     name="phone"
                     value={formData.phone}
-                    className="w-full bg-white border-2 border-black/5 rounded-2xl p-5 text-brand-text font-bold focus:border-brand-accent focus:outline-none transition-all placeholder:text-brand-muted/50"
+                    className="w-full bg-white border-2 border-black/5 rounded-2xl px-4 py-4 text-brand-text font-semibold focus:border-brand-accent focus:outline-none transition-all placeholder:text-brand-muted/50"
                     placeholder="+91 00000 00000"
                     onChange={handleChange}
                     disabled={isSubmitting}
@@ -179,7 +208,7 @@ export const Contact: React.FC = () => {
                     id="type"
                     name="type"
                     value={formData.type}
-                    className="w-full bg-white border-2 border-black/5 rounded-2xl p-5 text-brand-text font-bold focus:border-brand-accent focus:outline-none transition-all appearance-none"
+                    className="w-full bg-white border-2 border-black/5 rounded-2xl px-4 py-4 text-brand-text font-semibold focus:border-brand-accent focus:outline-none transition-all"
                     onChange={handleChange}
                     disabled={isSubmitting}
                   >

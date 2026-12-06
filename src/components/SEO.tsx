@@ -1,5 +1,6 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
+import { useLocation } from 'react-router-dom';
 
 interface SEOProps {
     title: string;
@@ -16,15 +17,14 @@ export const SEO: React.FC<SEOProps> = ({
     description,
     canonical,
     type = 'website',
-    name = 'Dream Big Digital Solutions',
+    name = 'Dream Big Agency (DB Pro)',
     image = 'https://images.unsplash.com/photo-1551288049-bebda4e38f71',
     schema
 }) => {
-    const siteTitle = 'DB Pro | Dream Big Digital Solutions';
-    const fullTitle = title === name ? siteTitle : `${title} | ${siteTitle}`;
+    const location = useLocation();
+    const hasBrand = /dream big|db pro/i.test(title);
+    const fullTitle = hasBrand ? title : `${title} | Dream Big Agency`;
 
-    // Auto-generate canonical URL if not provided
-    const location = typeof window !== 'undefined' ? window.location : { pathname: '' };
     const currentPath = location.pathname || '';
     const canonicalUrl = canonical || `https://www.dbpro.digital${currentPath === '/' ? '' : currentPath}`;
 
@@ -32,13 +32,17 @@ export const SEO: React.FC<SEOProps> = ({
     const orgSchema = {
         "@context": "https://schema.org",
         "@type": "Organization",
-        "name": "Dream Big Digital Solutions",
-        "alternateName": ["DB Pro", "DBPRO", "Dream Big Digital"],
+        "name": "Dream Big Agency (DB Pro)",
+        "alternateName": ["DB Pro", "DBPRO", "Dream Big Digital Solutions"],
         "url": "https://www.dbpro.digital",
         "logo": "https://www.dbpro.digital/favicon.png",
-        "sameAs": [
-            // Add social profiles here if available
-        ]
+        "email": "team@dbpro.digital",
+        "telephone": "+91-8248976853",
+        "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Chennai",
+            "addressCountry": "IN"
+        }
     };
 
     return (
@@ -50,7 +54,7 @@ export const SEO: React.FC<SEOProps> = ({
 
             {/* Open Graph */}
             <meta property="og:type" content={type} />
-            <meta property="og:title" content={title} />
+            <meta property="og:title" content={fullTitle} />
             <meta property="og:description" content={description} />
             <meta property="og:image" content={image} />
             <meta property="og:site_name" content={name} />
@@ -58,7 +62,7 @@ export const SEO: React.FC<SEOProps> = ({
 
             {/* Twitter */}
             <meta name="twitter:card" content="summary_large_image" />
-            <meta name="twitter:title" content={title} />
+            <meta name="twitter:title" content={fullTitle} />
             <meta name="twitter:description" content={description} />
             <meta name="twitter:image" content={image} />
 

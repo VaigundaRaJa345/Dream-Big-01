@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Rocket, Mail, MapPin, Phone, Linkedin, Twitter, Instagram } from 'lucide-react';
+import { Menu, X, Rocket, Mail, MapPin, Phone, MessageCircle } from 'lucide-react';
 import { NavItem } from '../types';
 
 import { SEO } from './SEO';
@@ -34,14 +34,16 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   }, [location]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-brand-text selection:bg-brand-accent selection:text-white">
+    <div className="min-h-screen flex flex-col bg-white text-brand-text overflow-x-clip selection:bg-brand-accent selection:text-white">
       <SEO
         title="Dream Big | Branding & Marketing Agency"
-        description="Dream Big is a premium branding and marketing agency helping businesses build unique identities and achieve sustainable growth."
+        description="Dream Big Agency (DB Pro) is a creative branding and marketing agency helping businesses build unique identities and achieve sustainable growth."
       />
       {/* Navbar */}
       <nav
-        className={`fixed w-full z-50 transition-all duration-500 ${isScrolled ? 'bg-white/90 backdrop-blur-xl border-b border-black/5 py-4 shadow-sm' : 'bg-transparent py-8'
+        className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${isScrolled
+            ? 'bg-white/95 backdrop-blur-xl border-b border-black/10 py-3.5 shadow-sm'
+            : 'bg-white/85 backdrop-blur-xl border-b border-black/5 py-5'
           }`}
       >
         <div className="container mx-auto px-6 flex justify-between items-center">
@@ -99,6 +101,12 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 {item.label}
               </Link>
             ))}
+            <Link
+              to="/contact"
+              className="mt-2 px-8 py-4 text-center text-sm font-bold uppercase tracking-widest text-white bg-brand-accent hover:bg-brand-secondary transition-all rounded-full shadow-lg shadow-brand-accent/20"
+            >
+              Start Now
+            </Link>
           </div>
         )}
       </nav>
@@ -122,10 +130,30 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               <p className="text-brand-muted leading-relaxed mb-8 text-lg">
                 We bridge the gap between vision and reality. Crafting brands that command attention and drive results.
               </p>
-              <div className="flex gap-6">
-                <a href="#" className="w-12 h-12 rounded-full border border-black/5 flex items-center justify-center text-brand-text hover:bg-brand-accent hover:text-white transition-all shadow-sm"><Linkedin size={20} /></a>
-                <a href="#" className="w-12 h-12 rounded-full border border-black/5 flex items-center justify-center text-brand-text hover:bg-brand-accent hover:text-white transition-all shadow-sm"><Twitter size={20} /></a>
-                <a href="#" className="w-12 h-12 rounded-full border border-black/5 flex items-center justify-center text-brand-text hover:bg-brand-accent hover:text-white transition-all shadow-sm"><Instagram size={20} /></a>
+              <div className="flex gap-4">
+                <a
+                  href="https://wa.me/918248976853?text=Hi%20Dream%20Big%20team%2C%20I%27d%20like%20to%20discuss%20a%20project."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Chat with Dream Big on WhatsApp"
+                  className="w-12 h-12 rounded-full border border-black/5 bg-white flex items-center justify-center text-brand-text hover:bg-brand-accent hover:text-white transition-all shadow-sm"
+                >
+                  <MessageCircle size={20} />
+                </a>
+                <a
+                  href="mailto:team@dbpro.digital"
+                  aria-label="Email Dream Big Agency"
+                  className="w-12 h-12 rounded-full border border-black/5 bg-white flex items-center justify-center text-brand-text hover:bg-brand-accent hover:text-white transition-all shadow-sm"
+                >
+                  <Mail size={20} />
+                </a>
+                <a
+                  href="tel:+918248976853"
+                  aria-label="Call Dream Big Agency"
+                  className="w-12 h-12 rounded-full border border-black/5 bg-white flex items-center justify-center text-brand-text hover:bg-brand-accent hover:text-white transition-all shadow-sm"
+                >
+                  <Phone size={20} />
+                </a>
               </div>
             </div>
 
@@ -158,11 +186,15 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 </li>
                 <li className="flex items-center gap-4">
                   <Phone className="w-6 h-6 text-brand-accent shrink-0" />
-                  <span className="font-medium text-lg">+91 8248976853</span>
+                  <a href="tel:+918248976853" className="font-medium text-lg hover:text-brand-accent transition-colors">
+                    +91 8248976853
+                  </a>
                 </li>
                 <li className="flex items-center gap-4">
                   <Mail className="w-6 h-6 text-brand-accent shrink-0" />
-                  <span className="font-medium text-lg">hello@dreambig.agency</span>
+                  <a href="mailto:team@dbpro.digital" className="font-medium text-lg hover:text-brand-accent transition-colors">
+                    team@dbpro.digital
+                  </a>
                 </li>
               </ul>
             </div>

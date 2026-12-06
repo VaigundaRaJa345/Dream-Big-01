@@ -2,11 +2,11 @@ import React from 'react';
 import { SEO } from '../components/SEO';
 import { Section } from '../components/Section';
 import { Button } from '../components/Button';
-import { Code, Smartphone, BarChart2, Layers } from 'lucide-react';
-import ServiceWeb from '../assets/service-web.png';
-import ServiceApp from '../assets/service-app.png';
+import { Sparkles, Megaphone, BarChart2, Layers } from 'lucide-react';
 import ServiceBranding from '../assets/service-branding.png';
 import ServiceGrowth from '../assets/service-growth.png';
+import TeamStrategy from '../assets/team-strategy.png';
+import ServiceWeb from '../assets/service-web.png';
 
 const servicesList = [
   {
@@ -26,20 +26,20 @@ const servicesList = [
     image: ServiceGrowth
   },
   {
-    icon: Code,
+    icon: Sparkles,
     title: "Creative Content",
     desc: "Compelling storytelling through high-impact visuals and persuasive copy.",
     deliverables: ["Video Production", "Copywriting", "Motion Graphics", "Photography"],
     outcome: "Emotional resonance with your audience that drives action.",
-    image: ServiceWeb
+    image: TeamStrategy
   },
   {
-    icon: Smartphone,
+    icon: Megaphone,
     title: "Public Relations",
     desc: "Managing your reputation and amplifying your message to the right audiences.",
     deliverables: ["Media Relations", "Crisis Management", "Event Strategy", "Influencer Outreach"],
     outcome: "Enhanced brand authority and positive public sentiment.",
-    image: ServiceApp
+    image: ServiceWeb
   }
 ];
 
@@ -90,6 +90,16 @@ export const Services: React.FC = () => {
                   <h4 className="text-xs font-black text-brand-accent uppercase tracking-[0.2em] mb-2">The Result</h4>
                   <p className="text-brand-text text-lg font-bold">{service.outcome}</p>
                 </div>
+
+                <div className="pt-2">
+                  <Button
+                    to={`/contact?service=${encodeURIComponent(service.title)}`}
+                    variant="outline"
+                    icon
+                  >
+                    Inquire About {service.title}
+                  </Button>
+                </div>
               </div>
 
               <div className="flex-1 w-full relative group">
@@ -110,9 +120,9 @@ export const Services: React.FC = () => {
         </div>
       </Section>
 
-      <Section className="bg-brand-text text-center py-32 rounded-t-[5rem]">
+      <Section className="bg-brand-text text-center py-32 rounded-t-[3rem] md:rounded-t-[5rem]">
         <h2 className="text-4xl md:text-6xl font-black mb-12 text-white uppercase italic tracking-tighter leading-none">Ready to Rewrite <br />Your <span className="text-brand-accent">Brand Story?</span></h2>
-        <Button to="/contact" variant="primary" className="scale-125">Start Your Project</Button>
+        <Button to="/contact" variant="primary" icon className="px-12 py-5 text-base">Start Your Project</Button>
       </Section>
     </>
   );
