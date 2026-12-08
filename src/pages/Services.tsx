@@ -1,129 +1,173 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Check } from 'lucide-react';
 import { SEO } from '../components/SEO';
 import { Section } from '../components/Section';
 import { Button } from '../components/Button';
-import { Sparkles, Megaphone, BarChart2, Layers } from 'lucide-react';
-import ServiceBranding from '../assets/service-branding.png';
-import ServiceGrowth from '../assets/service-growth.png';
-import TeamStrategy from '../assets/team-strategy.png';
-import ServiceWeb from '../assets/service-web.png';
-
-const servicesList = [
-  {
-    icon: Layers,
-    title: "Brand Identity",
-    desc: "We build visual and verbal foundations that define who you are and why you matter.",
-    deliverables: ["Logo Design", "Visual Language", "Brand Voice", "Brand Guidelines"],
-    outcome: "A cohesive identity that commands a premium market position.",
-    image: ServiceBranding
-  },
-  {
-    icon: BarChart2,
-    title: "Digital Marketing",
-    desc: "Strategic campaigns designed to capture attention and drive sustainable growth.",
-    deliverables: ["Performance Marketing", "Social Media Strategy", "SEO & Content", "PPC Campaigns"],
-    outcome: "Measured increase in engagement and high-quality lead generation.",
-    image: ServiceGrowth
-  },
-  {
-    icon: Sparkles,
-    title: "Creative Content",
-    desc: "Compelling storytelling through high-impact visuals and persuasive copy.",
-    deliverables: ["Video Production", "Copywriting", "Motion Graphics", "Photography"],
-    outcome: "Emotional resonance with your audience that drives action.",
-    image: TeamStrategy
-  },
-  {
-    icon: Megaphone,
-    title: "Public Relations",
-    desc: "Managing your reputation and amplifying your message to the right audiences.",
-    deliverables: ["Media Relations", "Crisis Management", "Event Strategy", "Influencer Outreach"],
-    outcome: "Enhanced brand authority and positive public sentiment.",
-    image: ServiceWeb
-  }
-];
+import { CTASection } from '../components/CTASection';
+import { MediaFrame } from '../components/MediaFrame';
+import { ServiceIcon } from '../components/ServiceIcon';
+import { PROCESS_STEPS, SERVICES } from '../data/catalog';
+import { STUDIO_MEDIA } from '../data/media';
 
 export const Services: React.FC = () => {
   return (
     <>
       <SEO
-        title="Services | Dream Big Agency"
-        description="Explore our elite branding and marketing services. From brand identity to performance marketing, we deliver results that matter."
+        title="Services | DB Pro – Dream Big Digital Solutions"
+        description="Explore DB Pro's digital agency services: website design and development, landing pages, Meta & Google ads, social media, branding, video production, SEO, and CRM automation."
       />
-      <div className="pt-48 pb-24 text-center bg-white relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-brand-accent/5 blur-[120px] rounded-full"></div>
-        <div className="container mx-auto px-6 relative z-10">
-          <h1 className="text-5xl md:text-8xl font-black text-brand-text mb-8 tracking-tighter uppercase italic">
-            Elite <span className="text-brand-accent">Services</span>
-          </h1>
-          <p className="text-xl md:text-2xl text-brand-muted max-w-2xl mx-auto font-medium">
-            Strategic solutions for brands that refuse to be ignored.
-          </p>
-        </div>
-      </div>
 
-      <Section className="bg-white">
-        <div className="space-y-40">
-          {servicesList.map((service, index) => (
-            <div key={index} className={`flex flex-col md:flex-row gap-20 items-center ${index % 2 !== 0 ? 'md:flex-row-reverse' : ''}`}>
-              <div className="flex-1 space-y-8">
-                <div className="inline-flex p-5 rounded-3xl bg-brand-accent text-white shadow-xl shadow-brand-accent/30">
-                  <service.icon className="w-10 h-10" />
-                </div>
-                <h2 className="text-4xl md:text-5xl font-black text-brand-text uppercase italic tracking-tighter leading-none">{service.title}</h2>
-                <p className="text-brand-muted text-xl leading-relaxed">
-                  {service.desc}
-                </p>
-
-                <div className="pt-4">
-                  <h4 className="text-xs font-black text-brand-text uppercase tracking-[0.2em] mb-6">Deliverables</h4>
-                  <div className="flex flex-wrap gap-4">
-                    {service.deliverables.map((t) => (
-                      <span key={t} className="px-6 py-2 bg-brand-navy border border-black/5 rounded-full text-sm font-bold text-brand-text">
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="pt-6 border-l-4 border-brand-accent pl-8">
-                  <h4 className="text-xs font-black text-brand-accent uppercase tracking-[0.2em] mb-2">The Result</h4>
-                  <p className="text-brand-text text-lg font-bold">{service.outcome}</p>
-                </div>
-
-                <div className="pt-2">
-                  <Button
-                    to={`/contact?service=${encodeURIComponent(service.title)}`}
-                    variant="outline"
-                    icon
-                  >
-                    Inquire About {service.title}
-                  </Button>
-                </div>
-              </div>
-
-              <div className="flex-1 w-full relative group">
-                <div className="absolute -inset-4 bg-brand-accent/10 rounded-[3rem] blur-2xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                <div className="relative aspect-[4/5] md:aspect-square overflow-hidden rounded-[3rem] shadow-2xl border border-black/5">
-                  <img
-                    src={service.image}
-                    alt={service.title}
-                    className="absolute inset-0 w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-1000 grayscale group-hover:grayscale-0"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-brand-text/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-12">
-                    <p className="text-white text-lg font-medium leading-relaxed italic">"Transforming vision into market dominance."</p>
-                  </div>
-                </div>
+      {/* Services Hero */}
+      <section className="bg-white border-b border-slate-100">
+        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-16 md:py-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div className="lg:col-span-7">
+              <p className="text-sm font-medium text-brand-accent mb-4">
+                Services &amp; Capabilities
+              </p>
+              <h1 className="text-4xl sm:text-5xl font-bold text-brand-navy tracking-tight leading-[1.1] mb-6 max-w-2xl">
+                End-to-end digital solutions structured for real business growth.
+              </h1>
+              <p className="text-base sm:text-lg text-brand-muted leading-relaxed max-w-xl mb-8">
+                From flagship websites and cohesive brand identities to paid acquisition, SEO, video production, and CRM automation—every service is designed to work as part of one clear digital strategy.
+              </p>
+              <div className="flex flex-wrap gap-3.5">
+                <Button to="/contact" variant="primary" size="lg" icon>
+                  Discuss Your Project
+                </Button>
+                <Button to="/portfolio" variant="outline" size="lg">
+                  View Client Work
+                </Button>
               </div>
             </div>
+
+            <div className="lg:col-span-5">
+              <MediaFrame
+                src={STUDIO_MEDIA.servicesCraft}
+                alt="Structured digital design, architecture planning, and creative systems at DB Pro"
+                priority
+                className="rounded-2xl border border-slate-200/90 aspect-[16/10] w-full"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Complete 8-Service Directory */}
+      <Section className="bg-brand-surface border-b border-slate-200/80">
+        <div className="max-w-2xl mb-14">
+          <p className="text-sm font-medium text-brand-accent mb-3">
+            Eight Core Disciplines
+          </p>
+          <h2 className="text-3xl sm:text-4xl font-bold text-brand-navy tracking-tight leading-[1.15]">
+            Explore each capability in detail.
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {SERVICES.map((service) => (
+            <article
+              key={service.slug}
+              className="group rounded-2xl border border-slate-200/90 bg-white p-8 flex flex-col justify-between hover:border-brand-accent/40 transition-colors"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-4 mb-6">
+                  <div className="w-11 h-11 rounded-lg bg-brand-accent-soft text-brand-accent flex items-center justify-center">
+                    <ServiceIcon iconKey={service.iconKey} className="w-5 h-5" />
+                  </div>
+                  <span className="font-mono text-xs text-brand-subtle tabular-nums">
+                    {service.index} · {service.category}
+                  </span>
+                </div>
+
+                <h3 className="text-2xl font-bold text-brand-navy tracking-tight mb-3 group-hover:text-brand-accent transition-colors">
+                  <Link to={`/services/${service.slug}`}>{service.title}</Link>
+                </h3>
+                <p className="text-sm sm:text-base text-brand-muted leading-relaxed mb-6">
+                  {service.summary}
+                </p>
+
+                <div className="border-t border-slate-100 pt-5 mb-7">
+                  <p className="text-xs font-semibold text-brand-navy mb-3">
+                    Key Deliverables
+                  </p>
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {service.deliverables.slice(0, 4).map((item) => (
+                      <li
+                        key={item}
+                        className="flex items-start gap-2 text-xs text-brand-muted"
+                      >
+                        <Check
+                          className="w-3.5 h-3.5 text-brand-accent shrink-0 mt-0.5"
+                          aria-hidden="true"
+                        />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+                <Link
+                  to={`/services/${service.slug}`}
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-brand-navy hover:text-brand-accent transition-colors"
+                >
+                  Explore Service
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  to={`/contact?service=${encodeURIComponent(service.title)}`}
+                  className="text-xs font-medium text-brand-subtle hover:text-brand-accent transition-colors"
+                >
+                  Inquire about {service.shortTitle}
+                </Link>
+              </div>
+            </article>
           ))}
         </div>
       </Section>
 
-      <Section className="bg-brand-text text-center py-32 rounded-t-[3rem] md:rounded-t-[5rem]">
-        <h2 className="text-4xl md:text-6xl font-black mb-12 text-white uppercase italic tracking-tighter leading-none">Ready to Rewrite <br />Your <span className="text-brand-accent">Brand Story?</span></h2>
-        <Button to="/contact" variant="primary" icon className="px-12 py-5 text-base">Start Your Project</Button>
+      {/* Process Summary Band */}
+      <Section className="bg-white">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <div className="lg:col-span-4">
+            <p className="text-sm font-medium text-brand-accent mb-3">
+              How We Deliver
+            </p>
+            <h2 className="text-3xl font-bold text-brand-navy tracking-tight leading-[1.15] mb-4">
+              Disciplined execution across every engagement.
+            </h2>
+            <p className="text-sm sm:text-base text-brand-muted leading-relaxed">
+              Whether you need a single focused sprint or a multi-channel digital foundation, every project moves through five clear stages.
+            </p>
+          </div>
+          <div className="lg:col-span-8 divide-y divide-slate-200 border-y border-slate-200">
+            {PROCESS_STEPS.map((step) => (
+              <div
+                key={step.number}
+                className="py-5 flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-8"
+              >
+                <span className="font-mono text-xs font-medium text-brand-accent tabular-nums shrink-0 w-10">
+                  {step.number}
+                </span>
+                <h3 className="text-base font-bold text-brand-navy sm:w-36 shrink-0">
+                  {step.title}
+                </h3>
+                <p className="text-sm text-brand-muted leading-relaxed">
+                  {step.summary}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
       </Section>
+
+      <CTASection
+        headline="Not Sure Which Service Fits Best?"
+        description="Tell us where your business stands today and what you want to improve. We will recommend a clear, practical scope without unnecessary extras."
+      />
     </>
   );
 };

@@ -1,17 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Rocket, Mail, MapPin, Phone, MessageCircle } from 'lucide-react';
-import { NavItem } from '../types';
-
+import { Menu, X, Mail, MapPin, Phone, MessageCircle, ArrowUpRight } from 'lucide-react';
+import type { NavItem } from '../types';
+import { BRAND, SERVICES } from '../data/catalog';
 import { SEO } from './SEO';
+import { Button } from './Button';
 
 const navItems: NavItem[] = [
   { label: 'Home', path: '/' },
   { label: 'About', path: '/about' },
   { label: 'Services', path: '/services' },
-  { label: 'Why Us', path: '/why-us' },
-  { label: 'Portfolio', path: '/portfolio' },
-  { label: 'Blog', path: '/blog' },
+  { label: 'Our Work', path: '/portfolio' },
+  { label: 'Clients', path: '/clients' },
   { label: 'Contact', path: '/contact' },
 ];
 
@@ -22,189 +22,313 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
+      setIsScrolled(window.scrollY > 24);
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   useEffect(() => {
     window.scrollTo(0, 0);
     setIsMobileMenuOpen(false);
-  }, [location]);
+  }, [location.pathname]);
+
+  const isActivePath = (path: string) => {
+    if (path === '/') return location.pathname === '/';
+    return location.pathname === path || location.pathname.startsWith(`${path}/`);
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-brand-text overflow-x-clip selection:bg-brand-accent selection:text-white">
       <SEO
-        title="Dream Big | Branding & Marketing Agency"
-        description="Dream Big Agency (DB Pro) is a creative branding and marketing agency helping businesses build unique identities and achieve sustainable growth."
+        title={`${BRAND.fullName} | ${BRAND.shortName}`}
+        description="Dream Big – Digital Solutions (DB Pro) helps ambitious businesses build powerful digital experiences through strategic design, web development, branding, and growth solutions."
       />
-      {/* Navbar */}
-      <nav
-        className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${isScrolled
-            ? 'bg-white/95 backdrop-blur-xl border-b border-black/10 py-3.5 shadow-sm'
-            : 'bg-white/85 backdrop-blur-xl border-b border-black/5 py-5'
-          }`}
+
+      {/* Sticky 3-Zone Top Navigation */}
+      <header
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 ${
+          isScrolled
+            ? 'bg-white/95 backdrop-blur-md border-b border-slate-200/90'
+            : 'bg-white/90 backdrop-blur-sm border-b border-slate-100'
+        }`}
       >
-        <div className="container mx-auto px-6 flex justify-between items-center">
-          <Link to="/" className="flex items-center gap-2 group shrink-0">
-            <div className="relative">
-              <div className="absolute inset-0 bg-brand-accent blur-lg opacity-20 group-hover:opacity-40 transition-opacity"></div>
-              <Rocket className="w-8 h-8 text-brand-accent relative z-10" />
-            </div>
-            <span className="text-2xl xl:text-3xl font-black tracking-tighter text-brand-text uppercase italic whitespace-nowrap">
-              Dream <span className="text-brand-accent">Big</span>
+        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 h-16 md:h-[72px] flex items-center justify-between gap-8">
+          {/* Zone 1: Clean Single-Line Brand Lockup */}
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 group"
+            aria-label="DB Pro – Dream Big Digital Solutions Home"
+          >
+            <img
+              src="/favicon.png"
+              alt=""
+              aria-hidden="true"
+              className="w-8 h-8 rounded-md object-contain shrink-0"
+            />
+            <span className="font-display text-lg font-bold tracking-tight text-brand-navy">
+              DB Pro
             </span>
           </Link>
 
-          {/* Desktop Nav */}
-          <div className="hidden lg:flex items-center gap-6 xl:gap-8">
-            {navItems.map((item) => (
-              <Link
-                key={item.path}
-                to={item.path}
-                className={`text-sm font-bold uppercase tracking-widest whitespace-nowrap transition-all hover:text-brand-accent ${location.pathname === item.path ? 'text-brand-accent' : 'text-brand-text/70'
-                  }`}
-              >
-                {item.label}
-              </Link>
-            ))}
-            <Link
-              to="/contact"
-              className="px-6 xl:px-8 py-3 text-sm font-bold uppercase tracking-widest whitespace-nowrap text-white bg-brand-text hover:bg-brand-accent transition-all rounded-full ml-2 shadow-lg shadow-black/10 hover:shadow-brand-accent/20 hover:scale-105"
-            >
-              Start Now
-            </Link>
-          </div>
-
-          {/* Mobile Toggle */}
-          <button
-            type="button"
-            aria-label="Toggle navigation menu"
-            className="lg:hidden text-brand-text"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          {/* Zone 2: Clean Single-Line Desktop Nav Links */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden lg:flex items-center gap-7"
           >
-            {isMobileMenuOpen ? <X size={32} /> : <Menu size={32} />}
-          </button>
+            {navItems.map((item) => {
+              const active = isActivePath(item.path);
+              return (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  aria-current={active ? 'page' : undefined}
+                  className={`relative py-1 text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
+                    active
+                      ? 'text-brand-navy'
+                      : 'text-slate-600 hover:text-brand-navy'
+                  }`}
+                >
+                  {item.label}
+                  <span
+                    className={`absolute left-0 right-0 -bottom-0.5 h-[1.5px] bg-brand-accent transition-transform duration-150 origin-left ${
+                      active ? 'scale-x-100' : 'scale-x-0'
+                    }`}
+                    aria-hidden="true"
+                  />
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Zone 3: Single Primary Action + Mobile Toggle */}
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="hidden lg:block">
+              <Button to="/contact" variant="primary" size="sm">
+                Let&apos;s Talk
+              </Button>
+            </div>
+
+            <button
+              type="button"
+              aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-navigation"
+              onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+              className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border border-slate-200 text-brand-navy hover:bg-slate-50 transition-colors"
+            >
+              {isMobileMenuOpen ? (
+                <X className="w-5 h-5" aria-hidden="true" />
+              ) : (
+                <Menu className="w-5 h-5" aria-hidden="true" />
+              )}
+            </button>
+          </div>
         </div>
 
-        {/* Mobile Menu */}
+        {/* Mobile Navigation Drawer */}
         {isMobileMenuOpen && (
-          <div className="lg:hidden absolute top-full left-0 w-full bg-white border-b border-black/5 py-8 px-6 flex flex-col gap-6 shadow-2xl animate-fade-in-up">
-            {navItems.map((item) => (
-              <Link
-                key={item.path}
-                to={item.path}
-                className={`text-2xl font-black uppercase tracking-tighter ${location.pathname === item.path ? 'text-brand-accent' : 'text-brand-text'
-                  }`}
+          <nav
+            id="mobile-navigation"
+            aria-label="Mobile navigation"
+            className="lg:hidden bg-white border-b border-slate-200 px-5 pt-4 pb-6 shadow-lg"
+          >
+            <div className="flex flex-col divide-y divide-slate-100">
+              {navItems.map((item) => {
+                const active = isActivePath(item.path);
+                return (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    aria-current={active ? 'page' : undefined}
+                    className={`py-3.5 text-base font-medium transition-colors ${
+                      active ? 'text-brand-accent' : 'text-brand-navy hover:text-brand-accent'
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </div>
+            <div className="mt-5 pt-5 border-t border-slate-100 flex flex-col gap-3">
+              <Button to="/contact" variant="primary" size="md" className="w-full">
+                Let&apos;s Talk
+              </Button>
+              <a
+                href={BRAND.whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-lg border border-slate-200 text-sm font-medium text-brand-navy hover:bg-slate-50 transition-colors"
               >
-                {item.label}
-              </Link>
-            ))}
-            <Link
-              to="/contact"
-              className="mt-2 px-8 py-4 text-center text-sm font-bold uppercase tracking-widest text-white bg-brand-accent hover:bg-brand-secondary transition-all rounded-full shadow-lg shadow-brand-accent/20"
-            >
-              Start Now
-            </Link>
-          </div>
+                <MessageCircle className="w-4 h-4 text-brand-accent" aria-hidden="true" />
+                WhatsApp: {BRAND.phoneDisplay}
+              </a>
+            </div>
+          </nav>
         )}
-      </nav>
+      </header>
 
       {/* Main Content */}
-      <main className="flex-grow">
-        {children}
-      </main>
+      <main className="flex-grow pt-16 md:pt-[72px]">{children}</main>
 
-      {/* Footer */}
-      <footer className="bg-brand-navy border-t border-black/5 pt-24 pb-12">
-        <div className="container mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-16 mb-20">
-            <div className="col-span-1 md:col-span-1">
-              <Link to="/" className="flex items-center gap-2 mb-8">
-                <Rocket className="w-8 h-8 text-brand-accent" />
-                <span className="text-2xl font-black text-brand-text uppercase italic">
-                  Dream <span className="text-brand-accent">Big</span>
+      {/* Executive Footer */}
+      <footer className="bg-brand-navy text-slate-300 border-t border-slate-800">
+        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 pt-16 md:pt-20 pb-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 pb-14 border-b border-slate-800">
+            {/* Brand Column */}
+            <div className="lg:col-span-4 space-y-5">
+              <Link to="/" className="inline-flex items-center gap-2.5">
+                <img
+                  src="/favicon.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="w-8 h-8 rounded-md object-contain"
+                />
+                <span className="font-display text-lg font-bold tracking-tight text-white">
+                  {BRAND.fullName}
                 </span>
               </Link>
-              <p className="text-brand-muted leading-relaxed mb-8 text-lg">
-                We bridge the gap between vision and reality. Crafting brands that command attention and drive results.
+              <p className="text-sm font-medium text-indigo-300">
+                {BRAND.tagline}
               </p>
-              <div className="flex gap-4">
+              <p className="text-sm text-slate-400 leading-relaxed max-w-sm">
+                Strategic design, modern web engineering, creative branding, and digital growth solutions helping businesses build lasting trust online.
+              </p>
+              <div className="flex items-center gap-3 pt-1">
                 <a
-                  href="https://wa.me/918248976853?text=Hi%20Dream%20Big%20team%2C%20I%27d%20like%20to%20discuss%20a%20project."
+                  href={BRAND.whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Chat with Dream Big on WhatsApp"
-                  className="w-12 h-12 rounded-full border border-black/5 bg-white flex items-center justify-center text-brand-text hover:bg-brand-accent hover:text-white transition-all shadow-sm"
+                  aria-label="Message DB Pro on WhatsApp"
+                  className="w-10 h-10 rounded-lg border border-slate-700 bg-slate-900 flex items-center justify-center text-slate-300 hover:border-indigo-400 hover:text-white transition-colors"
                 >
-                  <MessageCircle size={20} />
+                  <MessageCircle className="w-4 h-4" aria-hidden="true" />
                 </a>
                 <a
-                  href="mailto:team@dbpro.digital"
-                  aria-label="Email Dream Big Agency"
-                  className="w-12 h-12 rounded-full border border-black/5 bg-white flex items-center justify-center text-brand-text hover:bg-brand-accent hover:text-white transition-all shadow-sm"
+                  href={`mailto:${BRAND.email}`}
+                  aria-label="Email DB Pro"
+                  className="w-10 h-10 rounded-lg border border-slate-700 bg-slate-900 flex items-center justify-center text-slate-300 hover:border-indigo-400 hover:text-white transition-colors"
                 >
-                  <Mail size={20} />
+                  <Mail className="w-4 h-4" aria-hidden="true" />
                 </a>
                 <a
-                  href="tel:+918248976853"
-                  aria-label="Call Dream Big Agency"
-                  className="w-12 h-12 rounded-full border border-black/5 bg-white flex items-center justify-center text-brand-text hover:bg-brand-accent hover:text-white transition-all shadow-sm"
+                  href={BRAND.phoneHref}
+                  aria-label="Call DB Pro"
+                  className="w-10 h-10 rounded-lg border border-slate-700 bg-slate-900 flex items-center justify-center text-slate-300 hover:border-indigo-400 hover:text-white transition-colors"
                 >
-                  <Phone size={20} />
+                  <Phone className="w-4 h-4" aria-hidden="true" />
                 </a>
               </div>
             </div>
 
-            <div>
-              <h4 className="text-brand-text font-black uppercase tracking-widest text-sm mb-8">Expertise</h4>
-              <ul className="space-y-4 text-brand-muted">
-                <li><Link to="/services" className="hover:text-brand-accent transition-colors font-medium">Brand Identity</Link></li>
-                <li><Link to="/services" className="hover:text-brand-accent transition-colors font-medium">Digital Marketing</Link></li>
-                <li><Link to="/services" className="hover:text-brand-accent transition-colors font-medium">Creative Direction</Link></li>
-                <li><Link to="/services" className="hover:text-brand-accent transition-colors font-medium">Public Relations</Link></li>
+            {/* Services Column */}
+            <div className="lg:col-span-3">
+              <h3 className="text-sm font-semibold text-white mb-5">Services</h3>
+              <ul className="space-y-2.5 text-sm">
+                {SERVICES.slice(0, 6).map((service) => (
+                  <li key={service.slug}>
+                    <Link
+                      to={`/services/${service.slug}`}
+                      className="text-slate-400 hover:text-white transition-colors"
+                    >
+                      {service.title}
+                    </Link>
+                  </li>
+                ))}
+                <li className="pt-1">
+                  <Link
+                    to="/services"
+                    className="inline-flex items-center gap-1 text-indigo-300 hover:text-white font-medium transition-colors"
+                  >
+                    View All 8 Services
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </Link>
+                </li>
               </ul>
             </div>
 
-            <div>
-              <h4 className="text-brand-text font-black uppercase tracking-widest text-sm mb-8">Agency</h4>
-              <ul className="space-y-4 text-brand-muted">
-                <li><Link to="/about" className="hover:text-brand-accent transition-colors font-medium">Our Story</Link></li>
-                <li><Link to="/portfolio" className="hover:text-brand-accent transition-colors font-medium">Our Work</Link></li>
-                <li><Link to="/why-us" className="hover:text-brand-accent transition-colors font-medium">The DB Edge</Link></li>
-                <li><Link to="/contact" className="hover:text-brand-accent transition-colors font-medium">Contact</Link></li>
+            {/* Company Column */}
+            <div className="lg:col-span-2">
+              <h3 className="text-sm font-semibold text-white mb-5">Company</h3>
+              <ul className="space-y-2.5 text-sm">
+                <li>
+                  <Link to="/about" className="text-slate-400 hover:text-white transition-colors">
+                    About DB Pro
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/portfolio" className="text-slate-400 hover:text-white transition-colors">
+                    Our Work
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/clients" className="text-slate-400 hover:text-white transition-colors">
+                    Clients
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/why-us" className="text-slate-400 hover:text-white transition-colors">
+                    Why Choose Us
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/blog" className="text-slate-400 hover:text-white transition-colors">
+                    Insights &amp; Blog
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/contact" className="text-slate-400 hover:text-white transition-colors">
+                    Contact
+                  </Link>
+                </li>
               </ul>
             </div>
 
-            <div>
-              <h4 className="text-brand-text font-black uppercase tracking-widest text-sm mb-8">Get In Touch</h4>
-              <ul className="space-y-6 text-brand-muted">
-                <li className="flex items-start gap-4">
-                  <MapPin className="w-6 h-6 text-brand-accent shrink-0" />
-                  <span className="font-medium text-lg leading-snug">Chennai, India</span>
+            {/* Contact Column */}
+            <div className="lg:col-span-3">
+              <h3 className="text-sm font-semibold text-white mb-5">Contact</h3>
+              <ul className="space-y-4 text-sm">
+                <li className="flex items-start gap-3">
+                  <MapPin className="w-4 h-4 text-indigo-400 shrink-0 mt-1" aria-hidden="true" />
+                  <span className="text-slate-300">{BRAND.location}</span>
                 </li>
-                <li className="flex items-center gap-4">
-                  <Phone className="w-6 h-6 text-brand-accent shrink-0" />
-                  <a href="tel:+918248976853" className="font-medium text-lg hover:text-brand-accent transition-colors">
-                    +91 8248976853
-                  </a>
+                <li className="flex items-start gap-3">
+                  <Phone className="w-4 h-4 text-indigo-400 shrink-0 mt-1" aria-hidden="true" />
+                  <div>
+                    <a
+                      href={BRAND.phoneHref}
+                      className="text-slate-300 hover:text-white transition-colors block"
+                    >
+                      {BRAND.phoneDisplay}
+                    </a>
+                    <span className="text-xs text-slate-500">{BRAND.hours}</span>
+                  </div>
                 </li>
-                <li className="flex items-center gap-4">
-                  <Mail className="w-6 h-6 text-brand-accent shrink-0" />
-                  <a href="mailto:team@dbpro.digital" className="font-medium text-lg hover:text-brand-accent transition-colors">
-                    team@dbpro.digital
+                <li className="flex items-start gap-3">
+                  <Mail className="w-4 h-4 text-indigo-400 shrink-0 mt-1" aria-hidden="true" />
+                  <a
+                    href={`mailto:${BRAND.email}`}
+                    className="text-slate-300 hover:text-white transition-colors"
+                  >
+                    {BRAND.email}
                   </a>
                 </li>
               </ul>
             </div>
           </div>
 
-          <div className="border-t border-black/5 pt-12 flex flex-col md:flex-row justify-between items-center gap-8">
-            <p className="text-brand-muted text-sm font-medium">© {new Date().getFullYear()} DREAM BIG Agency. All rights reserved.</p>
-            <div className="flex gap-10 text-sm font-bold uppercase tracking-widest">
-              <Link to="/privacy" className="text-brand-muted hover:text-brand-accent transition-colors">Privacy</Link>
-              <Link to="/terms" className="text-brand-muted hover:text-brand-accent transition-colors">Terms</Link>
+          {/* Bottom Legal Row */}
+          <div className="pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-400">
+            <p>
+              &copy; {new Date().getFullYear()} {BRAND.fullName} ({BRAND.shortName}). All rights reserved.
+            </p>
+            <div className="flex items-center gap-6">
+              <Link to="/privacy" className="hover:text-white transition-colors">
+                Privacy Policy
+              </Link>
+              <Link to="/terms" className="hover:text-white transition-colors">
+                Terms &amp; Conditions
+              </Link>
             </div>
           </div>
         </div>

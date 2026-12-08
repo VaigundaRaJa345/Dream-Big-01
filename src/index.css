@@ -1,88 +1,113 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap');
 @import "tailwindcss";
 
 @theme {
-    --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
+    /* Refined Executive Palette */
     --color-brand-dark: #FFFFFF;
-    --color-brand-navy: #F8F9FA;
-    --color-brand-accent: #7f65d1;
-    --color-brand-secondary: #5e4bb1;
-    --color-brand-glow: #a78bfa;
-    --color-brand-text: #1a1a1a;
-    --color-brand-muted: #6b7280;
+    --color-brand-surface: #F7F8FA;
+    --color-brand-navy: #0B1220;
+    --color-brand-slate: #1E293B;
+    --color-brand-accent: #4F46E5;
+    --color-brand-secondary: #4338CA;
+    --color-brand-accent-soft: #EEF2FF;
+    --color-brand-text: #0F172A;
+    --color-brand-muted: #475569;
+    --color-brand-subtle: #64748B;
+    --color-brand-border: #E2E8F0;
 
-    --animate-fade-in-up: fade-in-up 0.8s ease-out forwards;
-    --animate-float: float 6s ease-in-out infinite;
-    --animate-pulse-glow: pulse-glow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-    --animate-blob: blob 7s infinite;
+    --animate-fade-in-up: fade-in-up 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 
     @keyframes fade-in-up {
         0% {
             opacity: 0;
-            transform: translateY(20px);
+            transform: translateY(14px);
         }
-
         100% {
             opacity: 1;
             transform: translateY(0);
         }
     }
+}
 
-    @keyframes float {
-
-        0%,
-        100% {
-            transform: translateY(0);
-        }
-
-        50% {
-            transform: translateY(-20px);
-        }
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
     }
 
-    @keyframes pulse-glow {
-
-        0%,
-        100% {
-            opacity: 1;
-            box-shadow: 0 0 20px rgba(127, 101, 209, 0.4);
-        }
-
-        50% {
-            opacity: 0.8;
-            box-shadow: 0 0 40px rgba(127, 101, 209, 0.6);
-        }
+    body {
+        font-family: var(--font-sans);
+        background-color: #FFFFFF;
+        color: #0F172A;
+        line-height: 1.65;
     }
 
-    @keyframes blob {
-        0% {
-            transform: translate(0px, 0px) scale(1);
-        }
+    h1, h2, h3, h4, h5, h6 {
+        font-family: var(--font-display);
+        text-wrap: balance;
+    }
 
-        33% {
-            transform: translate(30px, -50px) scale(1.1);
-        }
-
-        66% {
-            transform: translate(-20px, 20px) scale(0.9);
-        }
-
-        100% {
-            transform: translate(0px, 0px) scale(1);
-        }
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+        outline: 2px solid #4F46E5;
+        outline-offset: 2px;
     }
 }
 
-/* Glassmorphism Utilities */
-.glass-panel {
-    @apply bg-white/70 backdrop-blur-lg border border-black/5 shadow-lg;
+/* Smooth Client Logo Marquee */
+@keyframes dbpro-marquee {
+    0% {
+        transform: translate3d(0, 0, 0);
+    }
+    100% {
+        transform: translate3d(-50%, 0, 0);
+    }
 }
 
-.text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-brand-accent via-brand-secondary to-brand-glow;
+.marquee-track {
+    display: flex;
+    width: max-content;
+    animation: dbpro-marquee 34s linear infinite;
+    will-change: transform;
 }
 
-.section-padding {
-    @apply py-20 md:py-32;
+.marquee-container:hover .marquee-track,
+.marquee-container:focus-within .marquee-track {
+    animation-play-state: paused;
+}
+
+/* Editorial utilities */
+.font-display {
+    font-family: var(--font-display);
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Respect reduced motion preferences strictly */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .marquee-track {
+        animation: none;
+        flex-wrap: wrap;
+        width: 100%;
+        justify-content: center;
+    }
+
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }

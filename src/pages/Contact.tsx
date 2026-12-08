@@ -1,62 +1,123 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import {
+  Mail,
+  MapPin,
+  Phone,
+  MessageCircle,
+  CheckCircle2,
+  AlertCircle,
+  Clock,
+} from 'lucide-react';
 import { Section } from '../components/Section';
 import { Button } from '../components/Button';
 import { SEO } from '../components/SEO';
-import { Mail, MapPin, Phone, MessageCircle } from 'lucide-react';
+import { BRAND, BUDGET_OPTIONS, SERVICES } from '../data/catalog';
+import {
+  buildContactPayload,
+  hasValidationErrors,
+  validateContactForm,
+} from '../utils/validation';
+import type { ContactFormData, ContactValidationErrors } from '../types';
+
+const SERVICE_OPTIONS = [
+  ...SERVICES.map((s) => s.title),
+  'Multiple Services / Full Digital Retainer',
+  'General Consultation',
+];
+
+function matchInitialService(param: string): string {
+  if (!param) return '';
+  const exact = SERVICE_OPTIONS.find(
+    (opt) => opt.toLowerCase() === param.toLowerCase()
+  );
+  if (exact) return exact;
+  const partial = SERVICE_OPTIONS.find((opt) =>
+    opt.toLowerCase().includes(param.toLowerCase())
+  );
+  return partial || SERVICE_OPTIONS[0];
+}
 
 export const Contact: React.FC = () => {
   const [searchParams] = useSearchParams();
-  const initialService = searchParams.get('service') || '';
+  const initialServiceParam = searchParams.get('service') || '';
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<ContactFormData>({
     name: '',
+    company: '',
     email: '',
     phone: '',
-    type: 'Pre-Seed / Startup',
-    message: initialService ? `Interested in ${initialService}: ` : ''
+    service: matchInitialService(initialServiceParam),
+    budget: '',
+    type: matchInitialService(initialServiceParam) || 'General Consultation',
+    message: '',
   });
 
-  useEffect(() => {
-    if (initialService) {
-      setFormData((prev) => ({
-        ...prev,
-        message: prev.message || `Interested in ${initialService}: `,
-      }));
-    }
-  }, [initialService]);
-
+  const [errors, setErrors] = useState<ContactValidationErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+  useEffect(() => {
+    if (initialServiceParam) {
+      const matched = matchInitialService(initialServiceParam);
+      setFormData((prev) => ({
+        ...prev,
+        service: matched,
+        type: matched,
+      }));
+    }
+  }, [initialServiceParam]);
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+      ...(name === 'service' ? { type: value } : {}),
+    }));
+    if (errors[name as keyof ContactValidationErrors]) {
+      setErrors((prev) => ({ ...prev, [name]: undefined }));
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
     setSubmitStatus('idle');
 
+    const validationErrors = validateContactForm(formData);
+    if (hasValidationErrors(validationErrors)) {
+      setErrors(validationErrors);
+      return;
+    }
+
+    setErrors({});
+    setIsSubmitting(true);
+
     try {
-      // Use text/plain to avoid CORS preflight issues with Google Apps Script
-      await fetch('https://script.google.com/macros/s/AKfycbzxtJg-LX77BTeMnLkS0RFNtusHsbK9kJW0mxRqblJwL6FD8thxSbh_DtGJgn1oXRkK/exec', {
+      const payload = buildContactPayload(formData);
+
+      // Preserve existing Google Apps Script integration (text/plain avoids CORS preflight)
+      await fetch(BRAND.formEndpoint, {
         method: 'POST',
         mode: 'no-cors',
         headers: {
           'Content-Type': 'text/plain;charset=utf-8',
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(payload),
       });
 
-      // Since mode is no-cors, we can't fully check the response status 200, but we assume success if no error thrown
       setSubmitStatus('success');
       setFormData({
         name: '',
+        company: '',
         email: '',
         phone: '',
-        type: 'Pre-Seed / Startup',
-        message: ''
+        service: '',
+        budget: '',
+        type: 'General Consultation',
+        message: '',
       });
     } catch (error) {
       console.error('Submission error:', error);
@@ -67,192 +128,446 @@ export const Contact: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen pt-48 bg-white">
+    <>
       <SEO
-        title="Contact Us | Dream Big Agency"
-        description="Get in touch with Dream Big Agency to elevate your brand identity and accelerate your digital marketing growth."
+        title="Contact Us | DB Pro – Dream Big Digital Solutions"
+        description="Start a project with Dream Big – Digital Solutions (DB Pro). Reach our team in Chennai for websites, branding, digital marketing, SEO, and CRM automation."
       />
-      <Section className="bg-white">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
 
-          {/* Contact Info */}
-          <div className="space-y-12">
-            <h1 className="text-5xl md:text-8xl font-black text-brand-text mb-8 uppercase italic tracking-tighter leading-none">
-              Start Your <br />
-              <span className="text-brand-accent">Legacy.</span>
-            </h1>
-            <p className="text-brand-muted text-xl md:text-2xl font-medium leading-relaxed max-w-lg">
-              Ready to redefine your brand's future? We're ready to make it happen. Reach out to start the conversation.
+      {/* Contact Header */}
+      <section className="bg-white border-b border-slate-100">
+        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-16 md:py-20">
+          <div className="max-w-3xl">
+            <p className="text-sm font-medium text-brand-accent mb-4">
+              Start a Conversation
             </p>
+            <h1 className="text-4xl sm:text-5xl font-bold text-brand-navy tracking-tight leading-[1.1] mb-5">
+              Let&apos;s discuss your next digital project.
+            </h1>
+            <p className="text-base sm:text-lg text-brand-muted leading-relaxed">
+              Share a few details about your business and what you want to achieve. Our team reviews every inquiry personally and follows up with clear next steps.
+            </p>
+          </div>
+        </div>
+      </section>
 
-            <div className="space-y-10 pt-8">
-              <div className="flex items-start gap-6 group">
-                <div className="w-14 h-14 bg-brand-accent text-white rounded-2xl flex items-center justify-center shadow-lg shadow-brand-accent/30 group-hover:scale-110 transition-transform shrink-0">
-                  <Mail className="w-7 h-7" />
+      <Section className="bg-brand-surface">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          {/* Official Contact Details */}
+          <div className="lg:col-span-5 space-y-8">
+            <div className="rounded-2xl border border-slate-200/90 bg-white p-8 space-y-7">
+              <h2 className="text-xl font-bold text-brand-navy tracking-tight">
+                Direct Contact Information
+              </h2>
+
+              <div className="space-y-6">
+                <div className="flex items-start gap-4">
+                  <div className="w-10 h-10 rounded-lg bg-brand-accent-soft text-brand-accent flex items-center justify-center shrink-0">
+                    <Mail className="w-5 h-5" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-brand-subtle mb-1">
+                      Email
+                    </p>
+                    <a
+                      href={`mailto:${BRAND.email}`}
+                      className="text-base font-semibold text-brand-navy hover:text-brand-accent transition-colors"
+                    >
+                      {BRAND.email}
+                    </a>
+                  </div>
                 </div>
-                <div>
-                  <h4 className="font-black text-brand-text text-sm uppercase tracking-widest mb-2">Write to us</h4>
-                  <a href="mailto:team@dbpro.digital" className="text-2xl font-bold text-brand-text hover:text-brand-accent transition-colors">
-                    team@dbpro.digital
-                  </a>
-                  <p className="text-brand-muted font-medium italic mt-1">Our inbox is always open.</p>
+
+                <div className="flex items-start gap-4">
+                  <div className="w-10 h-10 rounded-lg bg-brand-accent-soft text-brand-accent flex items-center justify-center shrink-0">
+                    <Phone className="w-5 h-5" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-brand-subtle mb-1">
+                      Phone
+                    </p>
+                    <a
+                      href={BRAND.phoneHref}
+                      className="text-base font-semibold text-brand-navy hover:text-brand-accent transition-colors"
+                    >
+                      {BRAND.phoneDisplay}
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-4">
+                  <div className="w-10 h-10 rounded-lg bg-brand-accent-soft text-brand-accent flex items-center justify-center shrink-0">
+                    <Clock className="w-5 h-5" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-brand-subtle mb-1">
+                      Business Hours
+                    </p>
+                    <p className="text-sm font-medium text-brand-text">
+                      {BRAND.hours}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-4">
+                  <div className="w-10 h-10 rounded-lg bg-brand-accent-soft text-brand-accent flex items-center justify-center shrink-0">
+                    <MapPin className="w-5 h-5" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-brand-subtle mb-1">
+                      Location
+                    </p>
+                    <p className="text-base font-semibold text-brand-navy">
+                      {BRAND.location}
+                    </p>
+                    <p className="text-xs text-brand-muted mt-0.5">
+                      Serving clients across India and international markets.
+                    </p>
+                  </div>
                 </div>
               </div>
 
-              <div className="flex items-start gap-6 group">
-                <div className="w-14 h-14 bg-brand-accent text-white rounded-2xl flex items-center justify-center shadow-lg shadow-brand-accent/30 group-hover:scale-110 transition-transform shrink-0">
-                  <Phone className="w-7 h-7" />
-                </div>
-                <div>
-                  <h4 className="font-black text-brand-text text-sm uppercase tracking-widest mb-2">Speak to us</h4>
-                  <a href="tel:+918248976853" className="text-2xl font-bold text-brand-text hover:text-brand-accent transition-colors">
-                    +91 8248976853
-                  </a>
-                  <p className="text-brand-muted font-medium italic mt-1">Mon - Sat | 9AM - 8PM IST</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-6 group">
-                <div className="w-14 h-14 bg-brand-accent text-white rounded-2xl flex items-center justify-center shadow-lg shadow-brand-accent/30 group-hover:scale-110 transition-transform shrink-0">
-                  <MapPin className="w-7 h-7" />
-                </div>
-                <div>
-                  <h4 className="font-black text-brand-text text-sm uppercase tracking-widest mb-2">Visit us</h4>
-                  <p className="text-2xl font-bold text-brand-text">Chennai, India</p>
-                  <p className="text-brand-muted font-medium italic mt-1">Global operations, local heartbeat.</p>
-                </div>
-              </div>
-
-              <div className="pt-4">
+              <div className="pt-6 border-t border-slate-100">
                 <a
-                  href="https://wa.me/918248976853?text=Hi%20Dream%20Big%20team%2C%20I%27d%20like%20to%20discuss%20a%20project."
+                  href={BRAND.whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-3 px-7 py-4 rounded-full bg-brand-text text-white hover:bg-brand-accent font-bold text-sm uppercase tracking-widest transition-all shadow-lg hover:scale-105"
+                  className="inline-flex items-center justify-center gap-2.5 w-full min-h-[46px] px-5 py-3 rounded-lg bg-brand-navy text-white text-sm font-medium hover:bg-brand-accent transition-colors"
                 >
-                  <MessageCircle className="w-5 h-5" />
+                  <MessageCircle className="w-4 h-4" aria-hidden="true" />
                   Chat Directly on WhatsApp
                 </a>
               </div>
             </div>
+
+            <div className="rounded-2xl border border-slate-200/90 bg-white p-8">
+              <h3 className="text-base font-bold text-brand-navy mb-3">
+                What happens after you reach out?
+              </h3>
+              <ol className="space-y-3 text-sm text-brand-muted">
+                <li className="flex gap-3">
+                  <span className="font-mono text-xs text-brand-accent font-medium tabular-nums mt-0.5">
+                    01
+                  </span>
+                  <span>We review your requirements and current digital presence.</span>
+                </li>
+                <li className="flex gap-3">
+                  <span className="font-mono text-xs text-brand-accent font-medium tabular-nums mt-0.5">
+                    02
+                  </span>
+                  <span>We schedule a brief discovery call to align on goals and priorities.</span>
+                </li>
+                <li className="flex gap-3">
+                  <span className="font-mono text-xs text-brand-accent font-medium tabular-nums mt-0.5">
+                    03
+                  </span>
+                  <span>You receive a clear scope, timeline, and transparent proposal.</span>
+                </li>
+              </ol>
+            </div>
           </div>
 
-          {/* Form */}
-          <div className="bg-brand-navy p-8 md:p-12 rounded-[3rem] border border-black/5 shadow-2xl relative overflow-hidden">
+          {/* Project Enquiry Form */}
+          <div className="lg:col-span-7 rounded-2xl border border-slate-200/90 bg-white p-8 sm:p-10">
             {submitStatus === 'success' ? (
-              <div className="absolute inset-0 z-20 bg-white/95 backdrop-blur-md flex flex-col items-center justify-center text-center p-12 animate-fade-in-up">
-                <div className="w-24 h-24 bg-brand-accent text-white rounded-full flex items-center justify-center mb-10 shadow-2xl shadow-brand-accent/40 animate-bounce">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                  </svg>
+              <div
+                className="py-12 text-center max-w-md mx-auto"
+                role="status"
+                aria-live="polite"
+              >
+                <div className="w-14 h-14 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center mx-auto mb-6">
+                  <CheckCircle2 className="w-7 h-7" aria-hidden="true" />
                 </div>
-
-                <h3 className="text-4xl font-black text-brand-text mb-6 uppercase italic tracking-tighter">Transmission Received.</h3>
-                <p className="text-brand-muted text-xl mb-12 max-w-sm font-medium">
-                  The transformation has begun. Our team will reach out within 12 hours.
+                <h2 className="text-2xl font-bold text-brand-navy tracking-tight mb-3">
+                  Inquiry received. Thank you.
+                </h2>
+                <p className="text-base text-brand-muted leading-relaxed mb-8">
+                  We have received your project details. A member of the DB Pro team will review your message and get back to you shortly.
                 </p>
-                <Button type="button" onClick={() => setSubmitStatus('idle')} variant="secondary" className="scale-110">Another Mission</Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setSubmitStatus('idle')}
+                >
+                  Submit Another Inquiry
+                </Button>
               </div>
-            ) : null}
+            ) : (
+              <>
+                <div className="mb-8">
+                  <h2 className="text-2xl font-bold text-brand-navy tracking-tight mb-2">
+                    Project Enquiry Form
+                  </h2>
+                  <p className="text-sm text-brand-muted">
+                    Fields marked with <span className="text-rose-600">*</span> are required.
+                  </p>
+                </div>
 
-            <h3 className="text-3xl font-black mb-10 text-brand-text uppercase italic tracking-tighter">Mission <span className="text-brand-accent">Inquiry</span></h3>
-            <form onSubmit={handleSubmit} className="space-y-8">
-              <div className="grid grid-cols-1 gap-8">
-                <div className="space-y-3">
-                  <label htmlFor="name" className="text-xs font-black text-brand-text uppercase tracking-widest">Your Identity</label>
-                  <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    required
-                    value={formData.name}
-                    className="w-full bg-white border-2 border-black/5 rounded-2xl p-5 text-brand-text font-bold focus:border-brand-accent focus:outline-none transition-all placeholder:text-brand-muted/50"
-                    placeholder="e.g. Satoshi Nakamoto"
-                    onChange={handleChange}
-                    disabled={isSubmitting}
-                  />
-                </div>
-                <div className="space-y-3">
-                  <label htmlFor="email" className="text-xs font-black text-brand-text uppercase tracking-widest">Digital Channel</label>
-                  <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    required
-                    value={formData.email}
-                    className="w-full bg-white border-2 border-black/5 rounded-2xl p-5 text-brand-text font-bold focus:border-brand-accent focus:outline-none transition-all placeholder:text-brand-muted/50"
-                    placeholder="e.g. satoshi@bitcoin.org"
-                    onChange={handleChange}
-                    disabled={isSubmitting}
-                  />
-                </div>
-              </div>
+                <form onSubmit={handleSubmit} noValidate className="space-y-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                      <label
+                        htmlFor="name"
+                        className="block text-sm font-medium text-brand-navy mb-2"
+                      >
+                        Full Name <span className="text-rose-600">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        autoComplete="name"
+                        required
+                        aria-invalid={Boolean(errors.name)}
+                        aria-describedby={errors.name ? 'name-error' : undefined}
+                        value={formData.name}
+                        onChange={handleChange}
+                        disabled={isSubmitting}
+                        placeholder="Your full name"
+                        className={`w-full rounded-lg border px-4 py-3 text-sm text-brand-text bg-white transition-colors placeholder:text-slate-400 ${
+                          errors.name
+                            ? 'border-rose-500 focus:border-rose-600'
+                            : 'border-slate-300 focus:border-brand-accent'
+                        }`}
+                      />
+                      {errors.name && (
+                        <p
+                          id="name-error"
+                          className="mt-1.5 flex items-center gap-1.5 text-xs text-rose-700"
+                        >
+                          <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          {errors.name}
+                        </p>
+                      )}
+                    </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div className="space-y-3">
-                  <label htmlFor="phone" className="text-xs font-black text-brand-text uppercase tracking-widest">Secure Line</label>
-                  <input
-                    type="tel"
-                    id="phone"
-                    name="phone"
-                    value={formData.phone}
-                    className="w-full bg-white border-2 border-black/5 rounded-2xl px-4 py-4 text-brand-text font-semibold focus:border-brand-accent focus:outline-none transition-all placeholder:text-brand-muted/50"
-                    placeholder="+91 00000 00000"
-                    onChange={handleChange}
+                    <div>
+                      <label
+                        htmlFor="company"
+                        className="block text-sm font-medium text-brand-navy mb-2"
+                      >
+                        Business / Organization
+                      </label>
+                      <input
+                        type="text"
+                        id="company"
+                        name="company"
+                        autoComplete="organization"
+                        value={formData.company}
+                        onChange={handleChange}
+                        disabled={isSubmitting}
+                        placeholder="Company or brand name"
+                        className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm text-brand-text bg-white focus:border-brand-accent transition-colors placeholder:text-slate-400"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                      <label
+                        htmlFor="email"
+                        className="block text-sm font-medium text-brand-navy mb-2"
+                      >
+                        Email Address <span className="text-rose-600">*</span>
+                      </label>
+                      <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        autoComplete="email"
+                        required
+                        aria-invalid={Boolean(errors.email)}
+                        aria-describedby={errors.email ? 'email-error' : undefined}
+                        value={formData.email}
+                        onChange={handleChange}
+                        disabled={isSubmitting}
+                        placeholder="you@company.com"
+                        className={`w-full rounded-lg border px-4 py-3 text-sm text-brand-text bg-white transition-colors placeholder:text-slate-400 ${
+                          errors.email
+                            ? 'border-rose-500 focus:border-rose-600'
+                            : 'border-slate-300 focus:border-brand-accent'
+                        }`}
+                      />
+                      {errors.email && (
+                        <p
+                          id="email-error"
+                          className="mt-1.5 flex items-center gap-1.5 text-xs text-rose-700"
+                        >
+                          <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          {errors.email}
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="phone"
+                        className="block text-sm font-medium text-brand-navy mb-2"
+                      >
+                        Phone Number
+                      </label>
+                      <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        autoComplete="tel"
+                        aria-invalid={Boolean(errors.phone)}
+                        aria-describedby={errors.phone ? 'phone-error' : undefined}
+                        value={formData.phone}
+                        onChange={handleChange}
+                        disabled={isSubmitting}
+                        placeholder="+91 98765 43210"
+                        className={`w-full rounded-lg border px-4 py-3 text-sm text-brand-text bg-white transition-colors placeholder:text-slate-400 ${
+                          errors.phone
+                            ? 'border-rose-500 focus:border-rose-600'
+                            : 'border-slate-300 focus:border-brand-accent'
+                        }`}
+                      />
+                      {errors.phone && (
+                        <p
+                          id="phone-error"
+                          className="mt-1.5 flex items-center gap-1.5 text-xs text-rose-700"
+                        >
+                          <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          {errors.phone}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                      <label
+                        htmlFor="service"
+                        className="block text-sm font-medium text-brand-navy mb-2"
+                      >
+                        Service Required <span className="text-rose-600">*</span>
+                      </label>
+                      <select
+                        id="service"
+                        name="service"
+                        required
+                        aria-invalid={Boolean(errors.service)}
+                        aria-describedby={errors.service ? 'service-error' : undefined}
+                        value={formData.service}
+                        onChange={handleChange}
+                        disabled={isSubmitting}
+                        className={`w-full rounded-lg border px-4 py-3 text-sm text-brand-text bg-white transition-colors ${
+                          errors.service
+                            ? 'border-rose-500 focus:border-rose-600'
+                            : 'border-slate-300 focus:border-brand-accent'
+                        }`}
+                      >
+                        <option value="">Select a service...</option>
+                        {SERVICE_OPTIONS.map((option) => (
+                          <option key={option} value={option}>
+                            {option}
+                          </option>
+                        ))}
+                      </select>
+                      {errors.service && (
+                        <p
+                          id="service-error"
+                          className="mt-1.5 flex items-center gap-1.5 text-xs text-rose-700"
+                        >
+                          <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          {errors.service}
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="budget"
+                        className="block text-sm font-medium text-brand-navy mb-2"
+                      >
+                        Approximate Budget <span className="text-xs font-normal text-brand-subtle">(Optional)</span>
+                      </label>
+                      <select
+                        id="budget"
+                        name="budget"
+                        value={formData.budget}
+                        onChange={handleChange}
+                        disabled={isSubmitting}
+                        className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm text-brand-text bg-white focus:border-brand-accent transition-colors"
+                      >
+                        <option value="">Select an estimated range...</option>
+                        {BUDGET_OPTIONS.map((option) => (
+                          <option key={option} value={option}>
+                            {option}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="message"
+                      className="block text-sm font-medium text-brand-navy mb-2"
+                    >
+                      Project Requirements <span className="text-rose-600">*</span>
+                    </label>
+                    <textarea
+                      id="message"
+                      name="message"
+                      rows={5}
+                      required
+                      aria-invalid={Boolean(errors.message)}
+                      aria-describedby={errors.message ? 'message-error' : undefined}
+                      value={formData.message}
+                      onChange={handleChange}
+                      disabled={isSubmitting}
+                      placeholder="Tell us about your business, current website or channels, goals, and preferred timeline..."
+                      className={`w-full rounded-lg border px-4 py-3 text-sm text-brand-text bg-white transition-colors resize-y placeholder:text-slate-400 ${
+                        errors.message
+                          ? 'border-rose-500 focus:border-rose-600'
+                          : 'border-slate-300 focus:border-brand-accent'
+                      }`}
+                    />
+                    {errors.message && (
+                      <p
+                        id="message-error"
+                        className="mt-1.5 flex items-center gap-1.5 text-xs text-rose-700"
+                      >
+                        <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        {errors.message}
+                      </p>
+                    )}
+                  </div>
+
+                  {submitStatus === 'error' && (
+                    <div
+                      role="alert"
+                      className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3.5 text-sm text-rose-800 flex items-start gap-2.5"
+                    >
+                      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" aria-hidden="true" />
+                      <span>
+                        We could not send your inquiry right now. Please try again, or contact us directly at{' '}
+                        <a href={`mailto:${BRAND.email}`} className="font-semibold underline">
+                          {BRAND.email}
+                        </a>
+                        .
+                      </span>
+                    </div>
+                  )}
+
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="lg"
+                    className="w-full"
                     disabled={isSubmitting}
-                  />
-                </div>
-                <div className="space-y-3">
-                  <label htmlFor="type" className="text-xs font-black text-brand-text uppercase tracking-widest">Venture Stage</label>
-                  <select
-                    id="type"
-                    name="type"
-                    value={formData.type}
-                    className="w-full bg-white border-2 border-black/5 rounded-2xl px-4 py-4 text-brand-text font-semibold focus:border-brand-accent focus:outline-none transition-all"
-                    onChange={handleChange}
-                    disabled={isSubmitting}
+                    icon={!isSubmitting}
                   >
-                    <option>Pre-Seed / Startup</option>
-                    <option>Scale-Up / Growth</option>
-                    <option>Enterprise / Established</option>
-                    <option>Rebranding Project</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                <label htmlFor="message" className="text-xs font-black text-brand-text uppercase tracking-widest">Mission Objective</label>
-                <textarea
-                  id="message"
-                  name="message"
-                  rows={4}
-                  required
-                  value={formData.message}
-                  className="w-full bg-white border-2 border-black/5 rounded-2xl p-5 text-brand-text font-bold focus:border-brand-accent focus:outline-none transition-all resize-none placeholder:text-brand-muted/50"
-                  placeholder="Tell us about the empire you want to build..."
-                  onChange={handleChange}
-                  disabled={isSubmitting}
-                ></textarea>
-              </div>
-
-              {submitStatus === 'error' && (
-                <div className="p-4 bg-red-500 text-white rounded-2xl font-bold text-sm text-center">
-                  Mission failure. Please try again or reach out directly.
-                </div>
-              )}
-
-              <Button type="submit" variant="primary" className="w-full py-6 text-lg" disabled={isSubmitting}>
-                {isSubmitting ? (
-                  <span className="flex items-center justify-center gap-4">
-                    <span className="w-6 h-6 border-4 border-white/30 border-t-white rounded-full animate-spin"></span>
-                    Encrypting...
-                  </span>
-                ) : 'Initiate Transformation'}
-              </Button>
-            </form>
+                    {isSubmitting ? 'Sending Inquiry...' : 'Send Project Inquiry'}
+                  </Button>
+                </form>
+              </>
+            )}
           </div>
         </div>
       </Section>
-    </div>
+    </>
   );
 };

@@ -1,44 +1,83 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 interface ButtonProps {
   children: React.ReactNode;
   to?: string;
+  href?: string;
   onClick?: () => void;
-  variant?: 'primary' | 'secondary' | 'outline';
+  variant?: 'primary' | 'secondary' | 'outline' | 'inverse' | 'inverse-outline';
+  size?: 'sm' | 'md' | 'lg';
   className?: string;
   icon?: boolean;
   disabled?: boolean;
   type?: 'button' | 'submit' | 'reset';
 }
 
-export const Button: React.FC<ButtonProps> = ({ children, to, onClick, variant = 'primary', className = '', icon = false, disabled = false, type }) => {
-  const baseStyles = "inline-flex items-center justify-center font-bold tracking-wide transition-all duration-300 py-4 px-10 rounded-full text-sm uppercase";
+export const Button: React.FC<ButtonProps> = ({
+  children,
+  to,
+  href,
+  onClick,
+  variant = 'primary',
+  size = 'md',
+  className = '',
+  icon = false,
+  disabled = false,
+  type = 'button',
+}) => {
+  const baseStyles =
+    'inline-flex items-center justify-center gap-2 font-medium whitespace-nowrap shrink-0 rounded-lg transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent';
+
+  const sizes = {
+    sm: 'px-4 py-2 text-sm min-h-[40px]',
+    md: 'px-6 py-3 text-sm min-h-[44px]',
+    lg: 'px-7 py-3.5 text-base min-h-[48px]',
+  };
 
   const variants = {
-    primary: "bg-brand-accent text-white hover:bg-brand-secondary hover:scale-105 shadow-lg shadow-brand-accent/20",
-    secondary: "bg-brand-text text-white hover:bg-brand-accent hover:scale-105 shadow-lg",
-    outline: "border-2 border-brand-accent text-brand-accent hover:bg-brand-accent hover:text-white transition-colors",
+    primary:
+      'bg-brand-navy text-white hover:bg-brand-accent shadow-xs',
+    secondary:
+      'bg-brand-accent text-white hover:bg-brand-secondary shadow-xs',
+    outline:
+      'border border-slate-300 bg-white text-brand-text hover:border-brand-navy hover:bg-slate-50',
+    inverse:
+      'bg-white text-brand-navy hover:bg-slate-100',
+    'inverse-outline':
+      'border border-white/25 bg-transparent text-white hover:bg-white/10',
   };
+
+  const classes = `${baseStyles} ${sizes[size]} ${variants[variant]} ${
+    disabled ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''
+  } ${className}`;
 
   const content = (
     <>
-      {children}
-      {icon && <ChevronRight className="ml-2 w-4 h-4" />}
+      <span>{children}</span>
+      {icon && <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />}
     </>
   );
 
   if (to) {
     return (
-      <Link to={to} className={`${baseStyles} ${variants[variant]} ${className}`}>
+      <Link to={to} className={classes}>
         {content}
       </Link>
     );
   }
 
+  if (href) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={classes}>
+        {content}
+      </a>
+    );
+  }
+
   return (
-    <button type={type} onClick={onClick} disabled={disabled} className={`${baseStyles} ${variants[variant]} ${className} ${disabled ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''}`}>
+    <button type={type} onClick={onClick} disabled={disabled} className={classes}>
       {content}
     </button>
   );

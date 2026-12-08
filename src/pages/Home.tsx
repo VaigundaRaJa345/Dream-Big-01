@@ -1,353 +1,554 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import { Section } from '../components/Section';
 import { Button } from '../components/Button';
-import {
-  Palette,
-  TrendingUp,
-  Sparkles,
-  ArrowRight,
-  Zap,
-  Shield,
-  Users,
-  ChevronDown,
-  Search,
-  Compass,
-  Rocket,
-  BarChart3,
-} from 'lucide-react';
-import { Link } from 'react-router-dom';
-import ServiceBranding from '../assets/service-branding.png';
-import ServiceGrowth from '../assets/service-growth.png';
-import TeamStrategy from '../assets/team-strategy.png';
-import { ClientsSection, clients } from '../components/ClientsSection';
+import { ClientsSection } from '../components/ClientsSection';
+import { CTASection } from '../components/CTASection';
+import { MediaFrame } from '../components/MediaFrame';
+import { ServiceIcon } from '../components/ServiceIcon';
 import { SEO } from '../components/SEO';
-
-const stats = [
-  { value: '98%', label: 'Client Retention' },
-  { value: '250+', label: 'Projects Launched' },
-  { value: '10x', label: 'Average ROI' },
-  { value: '24/7', label: 'Support System' },
-];
-
-const processSteps = [
-  {
-    step: '01',
-    icon: Search,
-    title: 'Discover & Audit',
-    desc: 'We study your brand, audience psychology, competitors, and conversion bottlenecks to uncover untapped market advantages.',
-  },
-  {
-    step: '02',
-    icon: Compass,
-    title: 'Strategy & Identity',
-    desc: 'We craft a distinctive brand narrative, visual language, and channel roadmap tailored to your business goals.',
-  },
-  {
-    step: '03',
-    icon: Rocket,
-    title: 'Create & Launch',
-    desc: 'Our creative and performance teams produce high-impact assets and roll out targeted omnichannel campaigns.',
-  },
-  {
-    step: '04',
-    icon: BarChart3,
-    title: 'Optimize & Scale',
-    desc: 'We track real conversion data, refine messaging and creatives weekly, and compound your return on investment.',
-  },
-];
-
-const faqs = [
-  {
-    q: 'What types of businesses does Dream Big work with?',
-    a: 'We partner with ambitious startups, regional market leaders, and established businesses across education, water technology, retail, real estate, and SaaS — anyone ready to elevate their brand and scale demand.',
-  },
-  {
-    q: 'How quickly can we see results after starting?',
-    a: 'Brand identity refreshes typically wrap in 2–4 weeks, while performance marketing and lead-generation campaigns begin delivering measurable inquiries and insights within the first 14–30 days.',
-  },
-  {
-    q: 'Do you offer both one-time branding projects and monthly marketing retainers?',
-    a: 'Yes. You can engage us for a focused brand identity and launch sprint, or partner with us on an ongoing growth retainer covering content, paid media, SEO, and social media management.',
-  },
-  {
-    q: 'How do we get started?',
-    a: 'Reach out via our Contact page or message us directly on WhatsApp. We will schedule a complimentary 30-minute brand & growth discovery call and follow up with a clear, tailored proposal.',
-  },
-];
+import {
+  BRAND,
+  CLIENTS,
+  DIFFERENTIATORS,
+  PROCESS_STEPS,
+  PROJECTS,
+  SERVICES,
+} from '../data/catalog';
+import { CLIENT_LOGOS, PROJECT_IMAGES, STUDIO_MEDIA } from '../data/media';
 
 export const Home: React.FC = () => {
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [activeProcessIndex, setActiveProcessIndex] = useState<number>(0);
+
+  const featuredServices = SERVICES.slice(0, 2);
+  const coreServices = SERVICES.slice(2);
 
   return (
     <>
       <SEO
-        title="Dream Big | Branding & Marketing Agency"
-        description="Dream Big (DB Pro) is a creative branding and marketing agency helping businesses build unique identities and achieve sustainable growth through digital strategy."
+        title={`${BRAND.fullName} | ${BRAND.shortName} – Digital Agency`}
+        description="Think Bigger. Build Smarter. Grow Digitally. DB Pro helps ambitious businesses build powerful digital experiences through strategic design, technology, and growth-focused solutions."
       />
-      {/* Hero Section */}
-      <div className="relative min-h-[92vh] flex items-center pt-28 pb-20 overflow-hidden bg-white">
-        {/* Animated Background */}
-        <div className="absolute inset-0 z-0 pointer-events-none">
-          <div className="absolute top-20 -left-10 w-96 h-96 bg-brand-accent/10 rounded-full mix-blend-multiply filter blur-3xl animate-blob"></div>
-          <div className="absolute top-40 -right-10 w-96 h-96 bg-brand-glow/10 rounded-full mix-blend-multiply filter blur-3xl animate-blob animation-delay-2000"></div>
-          <div className="absolute -bottom-20 left-40 w-96 h-96 bg-brand-secondary/10 rounded-full mix-blend-multiply filter blur-3xl animate-blob animation-delay-4000"></div>
-        </div>
 
-        <div className="container mx-auto max-w-7xl px-6 relative z-10 text-center md:text-left">
-          <div className="max-w-4xl">
-            <div className="inline-block mb-6 px-4 py-1.5 rounded-full border border-brand-accent/20 bg-brand-accent/5 text-brand-accent text-xs md:text-sm font-bold tracking-widest uppercase">
-              DREAM BIG: CREATIVE BRANDING & MARKETING AGENCY
-            </div>
-            <h1 className="text-5xl md:text-7xl lg:text-8xl font-extrabold text-brand-text leading-[1.08] mb-8 tracking-tight">
-              Elevate Your <br />
-              <span className="text-gradient">Brand Identity.</span> <br />
-              Master the Market.
-            </h1>
-            <p className="text-lg md:text-xl text-brand-muted mb-10 max-w-2xl leading-relaxed">
-              We craft compelling brand stories and execute high-performance marketing campaigns that turn vision into reality. Your success, redefined by our creativity.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center md:justify-start">
-              <Button to="/contact" icon>Start Your Transformation</Button>
-              <Button to="/services" variant="outline">Explore Services</Button>
-            </div>
+      {/* Section 2: Hero Section */}
+      <section className="bg-white border-b border-slate-100">
+        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-16 md:py-24 lg:py-28">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+            {/* Editorial Copy Column */}
+            <div className="lg:col-span-6 flex flex-col justify-between">
+              <div>
+                <p className="text-sm font-medium text-brand-accent mb-5">
+                  {BRAND.fullName} · {BRAND.location}
+                </p>
 
-            {/* Trust Strip */}
-            <div className="mt-14 pt-8 border-t border-black/5 flex flex-col sm:flex-row sm:items-center gap-4">
-              <span className="text-xs font-bold uppercase tracking-widest text-brand-muted shrink-0">
-                Trusted by growing brands:
-              </span>
-              <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5">
-                {clients.map((c) => (
-                  <a
-                    key={c.name}
-                    href="#clients"
-                    className="px-3.5 py-1.5 rounded-full bg-brand-navy border border-black/5 text-xs font-bold text-brand-text hover:border-brand-accent/40 hover:text-brand-accent transition-colors"
-                  >
-                    {c.name}
-                  </a>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+                <h1 className="text-4xl sm:text-5xl lg:text-[3.35rem] xl:text-[3.75rem] font-bold text-brand-navy tracking-tight leading-[1.08] mb-6 max-w-xl">
+                  Think Bigger. Build Smarter. Grow Digitally.
+                </h1>
 
-      {/* Services Overview */}
-      <Section className="bg-brand-navy relative overflow-hidden">
-        <div className="text-center mb-20">
-          <h2 className="text-4xl md:text-5xl font-bold mb-6 text-brand-text">
-            Creative <span className="text-brand-accent">Marketing Solutions</span>
-          </h2>
-          <p className="text-brand-muted max-w-2xl mx-auto text-lg">
-            We don't just promote brands; we create legacies.
-          </p>
-        </div>
+                <p className="text-base sm:text-lg text-brand-muted leading-relaxed max-w-xl mb-9">
+                  We help ambitious businesses build powerful digital experiences through strategic design, technology, and growth-focused solutions.
+                </p>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-          {[
-            {
-              icon: Palette,
-              title: 'Brand Strategy',
-              desc: 'Defining your unique value proposition and building a cohesive visual & verbal identity that stands out.',
-              image: ServiceBranding,
-            },
-            {
-              icon: TrendingUp,
-              title: 'Digital Marketing',
-              desc: 'Omnichannel performance campaigns that capture attention, drive engagement, and convert leads into loyal fans.',
-              image: ServiceGrowth,
-            },
-            {
-              icon: Sparkles,
-              title: 'Content Creation',
-              desc: 'High-impact visuals, video narratives, and storytelling engineered to resonate with your target audience.',
-              image: TeamStrategy,
-            },
-          ].map((service, idx) => (
-            <div
-              key={idx}
-              className="group rounded-2xl glass-panel hover:bg-white transition-all duration-500 transform hover:-translate-y-2 overflow-hidden flex flex-col shadow-sm hover:shadow-2xl"
-            >
-              <div className="h-64 overflow-hidden relative">
-                <div className="absolute inset-0 bg-brand-accent/15 z-10 group-hover:bg-transparent transition-colors duration-500"></div>
-                <img
-                  src={service.image}
-                  alt={service.title}
-                  className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700"
-                />
-              </div>
-              <div className="p-10 relative z-20 flex flex-col flex-grow">
-                <div className="w-16 h-16 rounded-2xl bg-brand-accent text-white flex items-center justify-center mb-8 -mt-20 relative z-30 shadow-xl shadow-brand-accent/30">
-                  <service.icon className="w-8 h-8" />
+                <div className="flex flex-col sm:flex-row gap-3.5">
+                  <Button to="/services" variant="primary" size="lg" icon>
+                    Explore Our Services
+                  </Button>
+                  <Button to="/contact" variant="outline" size="lg">
+                    Start a Project
+                  </Button>
                 </div>
-                <h3 className="text-2xl font-bold mb-4 text-brand-text group-hover:text-brand-accent transition-colors">
-                  {service.title}
-                </h3>
-                <p className="text-brand-muted mb-8 leading-relaxed flex-grow">{service.desc}</p>
-                <Link
-                  to="/services"
-                  className="flex items-center text-brand-accent text-sm font-bold uppercase tracking-widest hover:text-brand-secondary transition-colors group/link"
-                >
-                  Learn More{' '}
-                  <ArrowRight className="w-5 h-5 ml-2 transform group-hover/link:translate-x-1 transition-transform" />
-                </Link>
+              </div>
+
+              {/* Immediate Quiet Client Trust Line */}
+              <div className="mt-12 pt-7 border-t border-slate-200/80">
+                <p className="text-xs font-medium text-brand-subtle mb-3">
+                  Partnering with established businesses
+                </p>
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-brand-text">
+                  {CLIENTS.map((client, idx) => (
+                    <React.Fragment key={client.slug}>
+                      <Link
+                        to={`/portfolio/${client.projectSlug}`}
+                        className="hover:text-brand-accent transition-colors whitespace-nowrap"
+                      >
+                        {client.name}
+                      </Link>
+                      {idx < CLIENTS.length - 1 && (
+                        <span className="hidden sm:inline text-slate-300" aria-hidden="true">
+                          /
+                        </span>
+                      )}
+                    </React.Fragment>
+                  ))}
+                </div>
               </div>
             </div>
-          ))}
-        </div>
-      </Section>
 
-      {/* Why Choose Us - Snippet */}
-      <Section className="bg-white">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-16 lg:gap-20 items-center">
-          <div>
-            <h2 className="text-4xl md:text-5xl font-bold mb-8 text-brand-text">
-              Why Visionaries <br />
-              <span className="text-brand-accent">Choose DREAM BIG</span>
-            </h2>
-            <p className="text-brand-muted mb-10 text-lg leading-relaxed">
-              In a crowded digital landscape, we stand out by focusing on emotional resonance and data-driven results.
-              Our creative process is deep, our execution is flawless, and our results are undeniable.
-            </p>
-            <ul className="space-y-8">
-              {[
-                { icon: Zap, text: 'Disruptive Creative Thinking' },
-                { icon: Shield, text: 'Strategic Brand Integrity' },
-                { icon: Users, text: 'Growth-Focused Partnerships' },
-              ].map((item, i) => (
-                <li key={i} className="flex items-center gap-6">
-                  <div className="w-12 h-12 rounded-xl bg-brand-accent/10 text-brand-accent flex items-center justify-center shrink-0">
-                    <item.icon className="w-6 h-6" />
-                  </div>
-                  <span className="font-bold text-xl text-brand-text">{item.text}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-12">
-              <Button to="/why-us" variant="secondary">The Dream Big Edge</Button>
+            {/* Dominant Visual Anchor */}
+            <div className="lg:col-span-6 flex flex-col">
+              <div className="flex-grow flex flex-col rounded-2xl border border-slate-200/90 bg-brand-surface overflow-hidden">
+                <MediaFrame
+                  src={STUDIO_MEDIA.heroWorkspace}
+                  alt="Dream Big Digital Solutions studio workspace designing modern digital interfaces"
+                  priority
+                  className="aspect-[16/10] lg:aspect-auto lg:flex-grow w-full"
+                  imgClassName="w-full h-full object-cover object-[45%_center]"
+                />
+                <div className="px-6 py-4 bg-white border-t border-slate-200/80 flex items-center justify-between gap-4">
+                  <span className="text-xs font-medium text-brand-muted">
+                    Strategy · Web Engineering · Brand Systems · Growth
+                  </span>
+                  <Link
+                    to="/portfolio"
+                    className="text-xs font-semibold text-brand-navy hover:text-brand-accent transition-colors whitespace-nowrap shrink-0"
+                  >
+                    See Our Work
+                  </Link>
+                </div>
+              </div>
             </div>
           </div>
-          <div className="relative">
-            <div className="absolute -inset-6 bg-brand-accent/10 rounded-full blur-[100px] pointer-events-none"></div>
-            <img
-              src={TeamStrategy}
-              alt="Team Strategy"
-              className="relative rounded-3xl shadow-2xl z-10 grayscale hover:grayscale-0 transition-all duration-700"
+        </div>
+      </section>
+
+      {/* Section 3: Client Trust Showcase (Prominent immediately below Hero) */}
+      <ClientsSection
+        heading="Trusted by Brands. Built for Growth."
+        subheading="We work directly with growing organizations across education, water treatment technology, and architectural retail to build clearer identities and reliable digital channels."
+      />
+
+      {/* Section 4: About DB Pro */}
+      <Section className="bg-white">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          <div className="lg:col-span-6 order-2 lg:order-1">
+            <MediaFrame
+              src={STUDIO_MEDIA.strategySession}
+              alt="DB Pro brand strategists and designers reviewing typography and digital layouts"
+              className="rounded-2xl border border-slate-200/90 aspect-[4/3] w-full"
             />
           </div>
-        </div>
-      </Section>
 
-      {/* How We Work */}
-      <Section className="bg-brand-navy border-t border-black/5">
-        <div className="text-center mb-16">
-          <div className="inline-block mb-4 px-4 py-1.5 rounded-full border border-brand-accent/20 bg-brand-accent/5 text-brand-accent text-xs font-bold tracking-widest uppercase">
-            Our Proven Process
-          </div>
-          <h2 className="text-4xl md:text-5xl font-bold mb-4 text-brand-text">
-            How We Build <span className="text-brand-accent">Market Leaders</span>
-          </h2>
-          <p className="text-brand-muted max-w-2xl mx-auto text-lg">
-            A transparent, four-stage framework designed to turn brand potential into measurable revenue.
-          </p>
-        </div>
+          <div className="lg:col-span-6 order-1 lg:order-2">
+            <p className="text-sm font-medium text-brand-accent mb-3">
+              About DB Pro
+            </p>
+            <h2 className="text-3xl sm:text-4xl font-bold text-brand-navy tracking-tight leading-[1.15] mb-6">
+              A digital solutions partner built for businesses ready to scale with clarity.
+            </h2>
+            <p className="text-base text-brand-muted leading-relaxed mb-5">
+              Dream Big – Digital Solutions (DB Pro) brings strategy, brand design, web development, digital marketing, and workflow automation under one roof. Based in Chennai and serving clients across markets, we work closely with founders and business teams to replace fragmented efforts with a coherent digital foundation.
+            </p>
+            <p className="text-base text-brand-muted leading-relaxed mb-8">
+              We focus on substance over noise: clear positioning, fast and trustworthy websites, thoughtful creative execution, and accountable marketing pipelines designed to serve your customers and support sustainable business growth.
+            </p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {processSteps.map((item) => (
-            <div
-              key={item.step}
-              className="bg-white rounded-3xl p-8 border border-black/5 shadow-sm hover:shadow-xl hover:border-brand-accent/30 hover:-translate-y-1 transition-all duration-300 flex flex-col"
-            >
-              <div className="flex items-center justify-between mb-6">
-                <div className="w-12 h-12 rounded-2xl bg-brand-accent/10 text-brand-accent flex items-center justify-center">
-                  <item.icon className="w-6 h-6" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-6 border-y border-slate-200/80 mb-8">
+              {[
+                'Strategy aligned with business outcomes',
+                'Design, engineering & growth under one team',
+                'Direct access to people building your project',
+                'Transparent scope, timelines & ownership',
+              ].map((point) => (
+                <div key={point} className="flex items-start gap-2.5">
+                  <Check
+                    className="w-4 h-4 text-brand-accent shrink-0 mt-1"
+                    aria-hidden="true"
+                  />
+                  <span className="text-sm font-medium text-brand-text">
+                    {point}
+                  </span>
                 </div>
-                <span className="text-3xl font-black text-brand-accent/20">{item.step}</span>
-              </div>
-              <h3 className="text-xl font-bold text-brand-text mb-3">{item.title}</h3>
-              <p className="text-brand-muted text-sm leading-relaxed">{item.desc}</p>
+              ))}
             </div>
-          ))}
+
+            <Button to="/about" variant="outline" icon>
+              Discover DB Pro
+            </Button>
+          </div>
         </div>
       </Section>
 
-      {/* Metrics / Social Proof */}
-      <Section className="bg-white border-y border-black/5">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-12">
-          {stats.map((stat, i) => (
-            <div key={i} className="text-center">
-              <div className="text-5xl md:text-6xl font-extrabold text-brand-text mb-3">{stat.value}</div>
-              <div className="text-brand-accent uppercase tracking-[0.2em] text-xs md:text-sm font-black">{stat.label}</div>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      {/* Our Clients */}
-      <ClientsSection className="bg-brand-navy/60" />
-
-      {/* FAQ Section */}
-      <Section className="bg-white">
-        <div className="max-w-3xl mx-auto">
-          <div className="text-center mb-14">
-            <div className="inline-block mb-4 px-4 py-1.5 rounded-full border border-brand-accent/20 bg-brand-accent/5 text-brand-accent text-xs font-bold tracking-widest uppercase">
-              Common Questions
-            </div>
-            <h2 className="text-4xl md:text-5xl font-bold text-brand-text">
-              Frequently Asked <span className="text-brand-accent">Questions</span>
+      {/* Section 5: Services Overview (Asymmetric Bento + Editorial Grid for all 8 Services) */}
+      <Section className="bg-brand-surface border-y border-slate-200/80">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
+          <div className="max-w-2xl">
+            <p className="text-sm font-medium text-brand-accent mb-3">
+              Capabilities &amp; Services
+            </p>
+            <h2 className="text-3xl sm:text-4xl font-bold text-brand-navy tracking-tight leading-[1.15]">
+              Integrated digital capabilities designed to work together.
             </h2>
           </div>
+          <Link
+            to="/services"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-brand-navy hover:text-brand-accent transition-colors whitespace-nowrap shrink-0"
+          >
+            Explore All Services
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </Link>
+        </div>
 
-          <div className="space-y-4">
-            {faqs.map((faq, idx) => {
-              const isOpen = openFaq === idx;
-              return (
-                <div
-                  key={faq.q}
-                  className="rounded-2xl border border-black/5 bg-brand-navy/50 overflow-hidden transition-colors hover:border-brand-accent/30"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    aria-expanded={isOpen}
-                    className="w-full px-6 py-5 text-left flex items-center justify-between gap-4 font-bold text-lg text-brand-text"
-                  >
-                    <span>{faq.q}</span>
-                    <ChevronDown
-                      className={`w-5 h-5 text-brand-accent shrink-0 transition-transform duration-300 ${
-                        isOpen ? 'rotate-180' : ''
-                      }`}
-                    />
-                  </button>
-                  {isOpen && (
-                    <div className="px-6 pb-6 text-brand-muted leading-relaxed">
-                      {faq.a}
-                    </div>
-                  )}
+        {/* Marquee Tier: Top 2 Flagship Services */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+          {featuredServices.map((service) => (
+            <div
+              key={service.slug}
+              className="group rounded-xl border border-slate-200/90 bg-white p-8 sm:p-10 flex flex-col justify-between hover:border-brand-accent/40 transition-colors"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-4 mb-6">
+                  <div className="w-11 h-11 rounded-lg bg-brand-accent-soft text-brand-accent flex items-center justify-center">
+                    <ServiceIcon iconKey={service.iconKey} className="w-5 h-5" />
+                  </div>
+                  <span className="font-mono text-xs font-medium text-brand-subtle tabular-nums">
+                    {service.index} · {service.category}
+                  </span>
                 </div>
-              );
-            })}
+                <h3 className="text-2xl font-bold text-brand-navy tracking-tight mb-3 group-hover:text-brand-accent transition-colors">
+                  {service.title}
+                </h3>
+                <p className="text-base text-brand-muted leading-relaxed mb-6">
+                  {service.summary}
+                </p>
+                <p className="text-xs text-brand-subtle mb-8">
+                  {service.deliverables.slice(0, 3).join(' · ')}
+                </p>
+              </div>
+              <Link
+                to={`/services/${service.slug}`}
+                className="inline-flex items-center gap-2 text-sm font-semibold text-brand-navy hover:text-brand-accent transition-colors w-fit"
+              >
+                Explore Service
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+            </div>
+          ))}
+        </div>
+
+        {/* Remaining 6 Services in Clean 3-Column Editorial Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {coreServices.map((service) => (
+            <div
+              key={service.slug}
+              className="group rounded-xl border border-slate-200/90 bg-white p-7 flex flex-col justify-between hover:border-brand-accent/40 transition-colors"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-4 mb-5">
+                  <div className="w-10 h-10 rounded-lg bg-slate-100 text-brand-navy group-hover:bg-brand-accent-soft group-hover:text-brand-accent flex items-center justify-center transition-colors">
+                    <ServiceIcon iconKey={service.iconKey} className="w-5 h-5" />
+                  </div>
+                  <span className="font-mono text-xs text-brand-subtle tabular-nums">
+                    {service.index}
+                  </span>
+                </div>
+                <h3 className="text-lg font-bold text-brand-navy tracking-tight mb-2.5 group-hover:text-brand-accent transition-colors">
+                  {service.title}
+                </h3>
+                <p className="text-sm text-brand-muted leading-relaxed mb-6">
+                  {service.summary}
+                </p>
+              </div>
+              <Link
+                to={`/services/${service.slug}`}
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-navy hover:text-brand-accent transition-colors w-fit"
+              >
+                Explore Service
+                <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      {/* Section 6: Why Choose DB Pro? (High-Contrast Deep Navy Editorial Section) */}
+      <Section className="bg-brand-navy text-white">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 mb-14 items-end">
+          <div className="lg:col-span-7">
+            <p className="text-sm font-medium text-indigo-300 mb-3">
+              Why Choose DB Pro
+            </p>
+            <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight leading-[1.15]">
+              Built for organizations that value clarity, craft, and reliability.
+            </h2>
+          </div>
+          <div className="lg:col-span-5 lg:text-right">
+            <Button to="/why-us" variant="inverse-outline" icon>
+              Why Businesses Choose Us
+            </Button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10 border-t border-slate-800 pt-12">
+          {DIFFERENTIATORS.map((item) => (
+            <div key={item.number} className="space-y-3">
+              <span className="font-mono text-xs font-medium text-indigo-300 tabular-nums block">
+                {item.number}
+              </span>
+              <h3 className="text-lg font-semibold text-white tracking-tight">
+                {item.title}
+              </h3>
+              <p className="text-sm text-slate-300 leading-relaxed">
+                {item.description}
+              </p>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      {/* Section 7: Our Work / Portfolio (Real Verified Client Projects Only) */}
+      <Section className="bg-white">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
+          <div className="max-w-2xl">
+            <p className="text-sm font-medium text-brand-accent mb-3">
+              Selected Client Work
+            </p>
+            <h2 className="text-3xl sm:text-4xl font-bold text-brand-navy tracking-tight leading-[1.15]">
+              Real engagements built for real organizations.
+            </h2>
+          </div>
+          <Link
+            to="/portfolio"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-brand-navy hover:text-brand-accent transition-colors whitespace-nowrap shrink-0"
+          >
+            View All Work
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </Link>
+        </div>
+
+        {/* Asymmetric Editorial Layout: Lead Showcase + 2 Paired Cards */}
+        <div className="space-y-8">
+          {/* Lead Project */}
+          {PROJECTS[0] && (
+            <article className="group grid grid-cols-1 lg:grid-cols-12 rounded-2xl border border-slate-200/90 bg-brand-surface overflow-hidden hover:border-slate-300 transition-colors">
+              <div className="lg:col-span-7">
+                <MediaFrame
+                  src={PROJECT_IMAGES[PROJECTS[0].mediaKey]}
+                  alt={`${PROJECTS[0].clientName} — ${PROJECTS[0].category}`}
+                  className="aspect-[16/10] lg:aspect-auto lg:h-full w-full"
+                />
+              </div>
+              <div className="lg:col-span-5 p-8 sm:p-10 flex flex-col justify-between bg-white">
+                <div>
+                  <div className="flex items-center justify-between gap-4 mb-6">
+                    <span className="text-xs font-medium text-brand-accent">
+                      {PROJECTS[0].category}
+                    </span>
+                    <img
+                      src={CLIENT_LOGOS[PROJECTS[0].mediaKey]}
+                      alt={`${PROJECTS[0].clientName} logo`}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      className="h-7 w-auto object-contain"
+                    />
+                  </div>
+                  <h3 className="text-2xl font-bold text-brand-navy tracking-tight mb-3 group-hover:text-brand-accent transition-colors">
+                    {PROJECTS[0].clientName}
+                  </h3>
+                  <p className="text-xs text-brand-subtle mb-4">
+                    {PROJECTS[0].industry} · “{PROJECTS[0].tagline}”
+                  </p>
+                  <p className="text-sm sm:text-base text-brand-muted leading-relaxed mb-6">
+                    {PROJECTS[0].summary}
+                  </p>
+                  <ul className="space-y-2 border-t border-slate-100 pt-5 mb-8">
+                    {PROJECTS[0].scopeDelivered.slice(0, 3).map((item) => (
+                      <li key={item} className="text-xs text-brand-text flex items-center gap-2">
+                        <span className="w-1 h-1 rounded-full bg-brand-accent shrink-0" aria-hidden="true" />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <Link
+                  to={`/portfolio/${PROJECTS[0].slug}`}
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-brand-navy hover:text-brand-accent transition-colors w-fit"
+                >
+                  View Project
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
+              </div>
+            </article>
+          )}
+
+          {/* Secondary Two Verified Projects */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {PROJECTS.slice(1).map((project) => (
+              <article
+                key={project.slug}
+                className="group flex flex-col rounded-2xl border border-slate-200/90 bg-white overflow-hidden hover:border-slate-300 transition-colors"
+              >
+                <MediaFrame
+                  src={PROJECT_IMAGES[project.mediaKey]}
+                  alt={`${project.clientName} — ${project.category}`}
+                  className="aspect-[16/10] w-full"
+                />
+                <div className="p-7 sm:p-8 flex flex-col flex-grow justify-between">
+                  <div>
+                    <div className="flex items-center justify-between gap-4 mb-5">
+                      <span className="text-xs font-medium text-brand-accent">
+                        {project.category}
+                      </span>
+                      <img
+                        src={CLIENT_LOGOS[project.mediaKey]}
+                        alt={`${project.clientName} logo`}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        className="h-6 w-auto object-contain"
+                      />
+                    </div>
+                    <h3 className="text-xl font-bold text-brand-navy tracking-tight mb-2 group-hover:text-brand-accent transition-colors">
+                      {project.clientName}
+                    </h3>
+                    <p className="text-xs text-brand-subtle mb-4">
+                      {project.industry}
+                    </p>
+                    <p className="text-sm text-brand-muted leading-relaxed mb-6">
+                      {project.summary}
+                    </p>
+                  </div>
+                  <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
+                    <Link
+                      to={`/portfolio/${project.slug}`}
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-navy hover:text-brand-accent transition-colors"
+                    >
+                      View Project
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </Link>
+                    <span className="text-xs text-brand-subtle">
+                      {project.scopeDelivered.length} deliverables
+                    </span>
+                  </div>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
       </Section>
 
-      {/* CTA Banner */}
-      <Section className="text-center bg-white pt-8">
-        <div className="max-w-5xl mx-auto bg-brand-text p-12 md:p-24 rounded-[3rem] relative overflow-hidden shadow-2xl">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-brand-accent/20 blur-[120px] rounded-full -mr-20 -mt-20 pointer-events-none"></div>
-          <div className="absolute bottom-0 left-0 w-64 h-64 bg-brand-secondary/20 blur-[100px] rounded-full -ml-20 -mb-20 pointer-events-none"></div>
-          <h2 className="text-4xl md:text-6xl font-bold mb-8 text-white relative z-10 leading-tight">
-            Ready to Become a <br />
-            <span className="text-brand-accent">Market Leader?</span>
-          </h2>
-          <p className="text-slate-300 mb-12 max-w-2xl mx-auto relative z-10 text-lg">
-            Stop following trends and start setting them. Our team is ready to redefine your brand's future.
+      {/* Section 8: Our Process (01 – Discover through 05 – Launch & Grow) */}
+      <Section className="bg-brand-surface border-y border-slate-200/80">
+        <div className="max-w-2xl mb-14">
+          <p className="text-sm font-medium text-brand-accent mb-3">
+            Our Process
           </p>
-          <Button to="/contact" className="relative z-10" variant="primary" icon>
-            Launch Your Brand
+          <h2 className="text-3xl sm:text-4xl font-bold text-brand-navy tracking-tight leading-[1.15] mb-4">
+            A structured five-step journey from strategy to launch.
+          </h2>
+          <p className="text-base text-brand-muted leading-relaxed">
+            Clear milestones, transparent reviews, and zero guesswork from your first discovery call through ongoing growth.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+          {PROCESS_STEPS.map((step, index) => {
+            const isSelected = activeProcessIndex === index;
+            return (
+              <button
+                key={step.number}
+                type="button"
+                onClick={() => setActiveProcessIndex(index)}
+                aria-pressed={isSelected}
+                className={`text-left rounded-xl p-6 border transition-all duration-150 flex flex-col justify-between ${
+                  isSelected
+                    ? 'bg-brand-navy text-white border-brand-navy'
+                    : 'bg-white text-brand-text border-slate-200/90 hover:border-slate-300'
+                }`}
+              >
+                <div>
+                  <span
+                    className={`font-mono text-xs font-medium tabular-nums block mb-4 ${
+                      isSelected ? 'text-indigo-300' : 'text-brand-accent'
+                    }`}
+                  >
+                    {step.number}
+                  </span>
+                  <h3 className="text-lg font-bold tracking-tight mb-2.5">
+                    {step.title}
+                  </h3>
+                  <p
+                    className={`text-sm leading-relaxed ${
+                      isSelected ? 'text-slate-300' : 'text-brand-muted'
+                    }`}
+                  >
+                    {step.summary}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Focused Active Step Detail Rail */}
+        <div className="mt-6 rounded-xl border border-slate-200/90 bg-white p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="max-w-3xl">
+            <p className="font-mono text-xs font-medium text-brand-accent mb-1.5 tabular-nums">
+              Stage {PROCESS_STEPS[activeProcessIndex].number} — {PROCESS_STEPS[activeProcessIndex].title}
+            </p>
+            <p className="text-base text-brand-text leading-relaxed">
+              {PROCESS_STEPS[activeProcessIndex].details}
+            </p>
+          </div>
+          <Button to="/contact" variant="outline" size="sm" icon>
+            Start With Discovery
           </Button>
         </div>
       </Section>
+
+      {/* Section 9: Authentic Trust & Partnership Standards (No Fabricated Testimonials) */}
+      <Section className="bg-white">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <div className="lg:col-span-5">
+            <p className="text-sm font-medium text-brand-accent mb-3">
+              Built on Real Accountability
+            </p>
+            <h2 className="text-3xl sm:text-4xl font-bold text-brand-navy tracking-tight leading-[1.15] mb-5">
+              Trusted by organizations that expect direct, reliable execution.
+            </h2>
+            <p className="text-base text-brand-muted leading-relaxed mb-6">
+              We let our real client partnerships and delivered work speak for themselves—without inflated vanity metrics or manufactured claims.
+            </p>
+            <Link
+              to="/clients"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-brand-navy hover:text-brand-accent transition-colors"
+            >
+              See All Client Partnerships
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-5">
+            {CLIENTS.map((client) => (
+              <Link
+                key={client.slug}
+                to={`/portfolio/${client.projectSlug}`}
+                className="group rounded-xl border border-slate-200/90 bg-brand-surface p-6 flex flex-col justify-between hover:border-brand-accent/40 hover:bg-white transition-colors"
+              >
+                <div className="h-16 flex items-center justify-start mb-5">
+                  <img
+                    src={CLIENT_LOGOS[client.mediaKey]}
+                    alt={`${client.name} logo`}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    className="max-h-12 max-w-[150px] w-auto object-contain"
+                  />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-brand-navy group-hover:text-brand-accent transition-colors mb-1">
+                    {client.name}
+                  </p>
+                  <p className="text-xs text-brand-muted leading-relaxed">
+                    {client.servicesProvided.join(' · ')}
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </Section>
+
+      {/* Section 10: Strong CTA */}
+      <CTASection />
     </>
   );
 };

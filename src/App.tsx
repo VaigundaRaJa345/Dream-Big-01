@@ -5,8 +5,11 @@ import { Layout } from './components/Layout';
 import { Home } from './pages/Home';
 import { About } from './pages/About';
 import { Services } from './pages/Services';
+import { ServiceDetail } from './pages/ServiceDetail';
 import { WhyUs } from './pages/WhyUs';
 import { Portfolio } from './pages/Portfolio';
+import { ProjectDetail } from './pages/ProjectDetail';
+import { Clients } from './pages/Clients';
 import { Contact } from './pages/Contact';
 import { Terms } from './pages/Terms';
 import { Privacy } from './pages/Privacy';
@@ -28,7 +31,7 @@ const App: React.FC = () => {
           element={
             <Suspense
               fallback={
-                <div className="min-h-screen flex items-center justify-center bg-white text-brand-text font-bold">
+                <div className="min-h-screen flex items-center justify-center bg-white text-brand-navy font-semibold">
                   Loading Studio...
                 </div>
               }
@@ -47,8 +50,11 @@ const App: React.FC = () => {
                 <Route path="/" element={<Home />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/services" element={<Services />} />
+                <Route path="/services/:slug" element={<ServiceDetail />} />
                 <Route path="/why-us" element={<WhyUs />} />
                 <Route path="/portfolio" element={<Portfolio />} />
+                <Route path="/portfolio/:slug" element={<ProjectDetail />} />
+                <Route path="/clients" element={<Clients />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/blog" element={<Blog />} />
                 <Route path="/blog/:slug" element={<BlogPost />} />
